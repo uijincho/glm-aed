@@ -17,8 +17,8 @@ fi
 export WITH_API=true
 export API=true
 export USE_DL=false
-export WITH_PLOTS=true
-export WITH_XPLOTS=true
+export WITH_PLOTS=false
+export WITH_XPLOTS=false
 export WITH_MPI=false
 
 
