@@ -51,3 +51,39 @@ wind 0.4-6.9 m/s (mean 2.3). Plot: `bcs/met_salton_check.png`.
 Smoke test: the Sparkling example's nml pointed at this met file (start 2024-05-18, stop
 2024-09-03, timezone -8, subdaily) runs to completion; surface temp rises to 30-35 C and the
 level drops ~5 mm/day. That only proves GLM reads the file; it is not the Salton config.
+
+### Step 1 on Oscar (2026-12-09)
+- `~/opt/glmbundle/glm --help` on Oscar prints "General Lake Model (GLM) Version 3.3.5", build 20260731. No other `glm` on PATH.
+- Lake Alexandrina example on Oscar: _pending_.
+
+## Step 3: Salton `glm3.nml`, physics only (2026-12-09)
+
+Rebuilt from `glm-examples/LakeAlexandrina/glm3.nml` (GLM 3.3.5 names). The old config is in git history (commit 2f9081b).
+
+### Data facts found while building it
+- `miniDOT_interpolated.nc`: coordinate `depth` = 0.25, 0.75, 1.25, 2.0 is **height above bottom** (m), as Jin's notebooks say (2.0 is the warmest sensor, near the surface). 15-min data, no units/time-zone attributes (time zone VERIFY). Gap ~2024-08-05 to ~2024-08-31.
+- `data/forcing/depth.nc`: `depth` = **total water depth at the mooring**, 2.50 m on 2024-05-18 falling to 2.12 m by 2024-09-01 (about 3.5 mm/day). So the mooring sits in ~2.5 m of water, near shore, not in the ~12 m deep basin. Sensors on day 1 are 0.5, 1.25, 1.75, 2.25 m below the surface.
+- miniDOT O2 reaches 12-30 mg/L near the surface. At 72 g/kg and ~30 C, saturation is only ~4-5 mg/L, so these values are probably freshwater-equivalent (miniDOT assumes salinity 0) and need a salinity correction before comparing with AED (factor ~0.6). VERIFY before step 6.
+
+### Placeholders and choices
+| Item | Value | Note |
+|---|---|---|
+| Hypsography | original synthetic 16-level table, H -83.9 to -71.9 m | area at the surface ~1,330 km2, too large (real ~850 km2). No zero-area bottom. REPLACE |
+| Surface elevation 2024-05-18 | -72.2 m -> `lake_depth = 11.7` | VERIFY against USGS Salton Sea gauge |
+| `crest_elev` | -71.9 | top of table; no outflow, level only falls |
+| `bsn_len` / `bsn_wid` | 50,000 / 20,000 m | VERIFY for 2024 shoreline |
+| Initial temps | 26.4, 25.9, 25.6, 25.4 at 0.5, 1.25, 1.75, 2.25 m (miniDOT 2024-05-18 daily mean); 25.4 down to 11.7 m | deep values PLACEHOLDER |
+| Salinity | 72 g/kg uniform | RWQCB TDS 68-86 g/L |
+| `Kw` | 1.0 /m | PLACEHOLDER (Secchi ~1-1.5 m) |
+| Mixing coefficients | Lake Alexandrina values | not tuned |
+| `wind_factor` | 1.3 | 2 m land station; KEY UNCERTAINTY |
+| `ce`, `ch`, `cd` | 0.0013 | LA values |
+| Sediment | 2 zones, heights 6 and 13 m above bottom (zone 1 deep, zone 2 margins); mean 24 / 26 C, amplitude 6 / 8, peak doy 230 | context doc values |
+| Inflows / outflows | none | level falls with evaporation only |
+| `dt` / output | 3600 s, hourly output | |
+
+## Step 4: first physics run (sandbox, GLM 3.3.5, 2026-12-09)
+- Completes with no warnings. Runtime a few seconds.
+- Surface temp: 25.7 C (May 18) -> 29.6 (Jun 7) -> 34.2 (Jul 17) -> 31.6 (Aug 26). Within 20-38 C.
+  Weekly miniDOT top-sensor means over the same weeks are 25.8 -> 29.5 -> 34.1 -> 33.3 (Sep 1), so the order of magnitude is right. The real comparison is step 5a.
+- Level falls smoothly 11.69 -> 11.09 m (about 5.7 mm/day, evaporation ~6 mm/day). The mooring depth falls ~3.5 mm/day, so as expected the model loses water too fast without inflows.
