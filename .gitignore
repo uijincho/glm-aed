@@ -21,3 +21,4 @@ renv/*
 .Rprofile
 .DS_Store
 .*.swp
+sims/salton_sea/output/
