@@ -22,3 +22,4 @@ renv/*
 .DS_Store
 .*.swp
 sims/salton_sea/output/
+.ipynb_checkpoints/
