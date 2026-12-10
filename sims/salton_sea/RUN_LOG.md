@@ -94,3 +94,41 @@ Run (sandbox): completes, no NaNs, O2 0-363 mmol/m3.
 - DO: far. The observed signal is a daily production/respiration cycle the minimal AED can't make. Bottom hypoxia (43 % of hours) is missed.
 - Level: falls ~5.7 mm/d vs ~3.5 mm/d observed (no inflows).
 - Top suspects: (1) no phytoplankton, (2) 12 m basin column vs 2.5 m near-shore site (SOD per unit volume much smaller), (3) wind_factor / land-station wind; then bathymetry, carbonate chemistry (pH 7 vs 8.2).
+
+## 7. Phytoplankton (`aed/aed.nml`, `aed/aed_phyto_pars.csv`)
+Followed: bundled Lake Alexandrina GLM-AED example (config); Siebers et al. 2025, *Water Res. X* 28:100386, doi:10.1016/j.wroa.2025.100386 (shallow eutrophic lakes, diatom + cyano groups, GLM vs satellite chl); Hipsey et al. 2019, *GMD* 12:473, doi:10.5194/gmd-12-473-2019.
+
+- Added modules: nitrogen, phosphorus, phytoplankton. OM now mineralises to NIT_amm / PHS_frp; denitrification on (Rdenit 0.5, Kdenit 10). PO4 adsorption off. Silica off (simSiUptake = 0 in LA pars).
+- SDF zones (deep, shallow): Fsed_amm 5, 3; Fsed_nit -0.05, -0.1; Fsed_frp 0.3, 0.05 (starter params).
+- Groups (LA pars file, re-ordered): diatom = LA diatom, **dino = LA 'green' renamed (PH, no dino entry in LA/FCR/Woods)**, cyano = LA cyano. All rates LA, not tuned.
+- Salinity: LA pars had `salTol = 0` (salinity ignored). Set `salTol = -3` (growth suppression, flat window), S_opt 30, S_maxsp 90, S_bep 0.1 for all 3 groups -> fSal = 1 at 72-77 g/kg (checked in output). Window is a guess (PH, VERIFY).
+- p_initial: diatom 27, dino 20, cyano 25 mmol C/m3 (~20 ug chl/L total via Xcc). PH.
+- `bioshade_feedback` still `.false.`: phyto don't change light/temperature (physics identical).
+
+N/P initial values (uniform with depth), `wq_init_vals` in glm3.nml:
+- Source: `community_science_data_AIK - nutrients and probe.csv` (ss_h2s_chl_exploration, not in this repo). No 2024 spring samples; used June 2022 + 2023 sea-site medians (ss*, excl. inflows in1/in2).
+- NH4 0.87 mg/L (n=8; bimodal: 2022 ~1.0, 2023 ~0.03) -> 62.1; NO3 0.409 (n=8) -> 29.2; PO4 0.12 (n=3, 2023) -> 3.88 mmol/m3.
+- **Units VERIFY:** assumed mg N/L and mg P/L. If reported as ion (NO3-, NH3, PO4 3-), true values are /4.4, /1.2, /3.1.
+- In-window check (2024-08-26/27): NO3 median 0.029 (n=5), PO4 0.14 (n=10, 0.05-0.45), no NH4.
+- Effect vs starter placeholders (amm 35, nit 3.6, frp 1.5): chl unchanged to 0.1 ug/L (not nutrient limited).
+
+Run (sandbox, portable 3.3.5): completes, no NaNs, fSal = 1.
+- Surface chl 20 -> ~6 (median) -> 3 ug/L. Diatoms and cyanos fall to p0 by ~day 40; dino persists (low R_resp, slow settling).
+- Diatom fN 0.8, fP 0.9 at surface: losses are settling + respiration in the dark 12 m column (Kw 1.0, no bioshade), not nutrients. Cyano also hits T_max 35 C (fT = 0) on hottest days.
+- End of run vs Aug 2024 samples: model NO3 8.6 mmol/m3 (0.12 mg N/L) vs 0.029 obs; FRP 6.4 (0.20 mg P/L) vs 0.14 obs.
+- pH still 7.0-7.6 (not 8.2).
+
+Chl (`scripts/compare_chl.py`; MODIS part runs on Oscar only):
+- Sonde 06-30: obs 33-51 vs model 6; 08-26/27: obs 10-50 vs model 3.4. Model ~3-15x low.
+
+DO (`compare.py OXY_oxy`):
+
+| m above bottom | bias (mg/L) | RMSE (mg/L) |
+|---|---|---|
+| 2.00 | -6.28 | 8.39 |
+| 1.25 | -3.60 | 6.09 |
+| 0.75 | -1.82 | 5.22 |
+| 0.25 | -1.14 | 4.98 |
+
+- A diurnal DO cycle now appears but is small: surface daily range median 0.8 mg/L vs obs top sensor ~15. Not flat, still far off.
+- Top suspects: 12 m dark column vs 2.5 m site (phyto spend most time in the dark), Kw/light, LA growth/loss rates (freshwater, not tuned), dino PH group.

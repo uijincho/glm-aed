@@ -1,5 +1,6 @@
 !-------------------------------------------------------------------------------
-! Salton Sea minimal AED (GLM 3.3.5): sedflux + oxygen + carbon + organic matter
+! Salton Sea AED (GLM 3.3.5): sedflux + oxygen + carbon + nitrogen + phosphorus
+! + organic matter + phytoplankton (3 groups: diatom, dino, cyano).
 ! From glm-examples/LakeAlexandrina/aed/aed.nml; Salton values from
 ! salton_sea_aed_starter_params.md. Units: mmol/m3, fluxes mmol/m2/d.
 ! GLM zone 1 = deep basin (lowest), zone 2 = margins (see &sediment in glm3.nml).
@@ -8,7 +9,10 @@
    models = 'aed_sedflux',
             'aed_oxygen',
             'aed_carbon',
-            'aed_organic_matter'
+            'aed_nitrogen',
+            'aed_phosphorus',
+            'aed_organic_matter',
+            'aed_phytoplankton'
 /
 
 &aed_sedflux
@@ -20,6 +24,9 @@
    Fsed_oxy = -40, -30          ! deep, shallow
    Fsed_dic = 20, 20
    Fsed_ch4 = 5, 1              ! deep, shallow (sulfate suppresses methanogenesis)
+   Fsed_amm = 5, 3              ! deep, shallow
+   Fsed_nit = -0.05, -0.1
+   Fsed_frp = 0.3, 0.05         ! internal P loading under anoxia
 /
 
 &aed_oxygen
@@ -59,6 +66,61 @@
    ebb_model = 0                ! ebullition off
 /
 
+&aed_nitrogen
+  !-- Initial values (overridden by wq_init_vals where set)
+   amm_initial = 35             ! 0.5 mg N/L (Hung 2024; RWQCB)
+   nit_initial = 3.6            ! 0.05 mg N/L summer surface (Hung 2024)
+   n2o_initial = 0.1
+  !-- Nitrification
+   Rnitrif = 0.05
+   Knitrif = 62.02209
+   theta_nitrif = 1.08
+   nitrif_reactant_variable = 'OXY_oxy'
+   nitrif_ph_variable = ''
+   simNitrfpH = .false.
+   Rnh4o2 = 1.0
+   Rno2o2 = 1.0
+  !-- N2O off
+   simN2O = 0
+   Rn2o = 0.05
+   Kpart_ammox = 1.0
+   Kin_deamm = 1.0
+   atm_n2o = 3.2e-07
+   n2o_piston_model = 4
+  !-- Anammox (LA)
+   Rnh4no2 = 0.001
+   kanammox = 0.001
+   Kanmx_nit = 1.320344
+   Kanmx_amm = 0.8666655
+  !-- Denitrification
+   Rdenit = 0.5
+   Kdenit = 10
+   theta_denit = 1.062862
+   Rdnra = 0.01123021
+   Kdnra_oxy = 0.360534
+  !-- Sediment fluxes (zone values from SDF)
+   Ksed_amm = 41.25
+   Ksed_nit = 73.26015
+   Fsed_n2o = 0
+   Ksed_n2o = 100
+   theta_sed_amm = 1.068994
+   theta_sed_nit = 1.068994
+   Fsed_amm = 3.0
+   Fsed_nit = -0.1
+   Fsed_amm_variable = 'SDF_Fsed_amm'
+   Fsed_nit_variable = 'SDF_Fsed_nit'
+/
+
+&aed_phosphorus
+   frp_initial = 1.5            ! > 0.05 mg P/L (Hung 2024)
+   Fsed_frp = 0.05
+   Ksed_frp = 6.907107
+   theta_sed_frp = 1.06609
+   phosphorus_reactant_variable = 'OXY_oxy'
+   Fsed_frp_variable = 'SDF_Fsed_frp'
+   simPO4Adsorption = .false.   ! no suspended-solids module
+/
+
 &aed_organic_matter
    !-- Initial concentrations (mmol/m3)
      poc_initial  = 150
@@ -80,12 +142,12 @@
      theta_minerl = 1.07
      Kpom_hydrol  = 33.66593
      Kdom_minerl  = 22.36079
-     simDenitrification = 0      ! no nitrogen module
+     simDenitrification = 1
      dom_miner_oxy_reactant_var = 'OXY_oxy'
      doc_miner_product_variable = 'CAR_dic'
-     don_miner_product_variable = ''
-     dop_miner_product_variable = ''
-     dom_miner_nit_reactant_var = ''
+     don_miner_product_variable = 'NIT_amm'
+     dop_miner_product_variable = 'PHS_frp'
+     dom_miner_nit_reactant_var = 'NIT_nit'
      f_an = 0.6
      K_nit = 10.0
    !-- Refractory pools
@@ -122,4 +184,31 @@
      Ksed_dom = 93.12891
      theta_sed_dom = 1.057064
      diag_level = 10
+/
+
+&aed_phytoplankton
+ !-- 3 groups from aed/aed_phyto_pars.csv (Salton edit of the LA pars file)
+   num_phytos = 3      ! diatom, dino, cyano
+   the_phytos = 1,2,3
+   settling   = 1,1,1
+   do_mpb = 0
+ !-- Links (LA; silica off: simSiUptake = 0 in pars)
+   p_excretion_target_variable='OGM_dop'
+   n_excretion_target_variable='OGM_don'
+   c_excretion_target_variable='OGM_doc'
+   si_excretion_target_variable=''
+   p_mortality_target_variable='OGM_pop'
+   n_mortality_target_variable='OGM_pon'
+   c_mortality_target_variable='OGM_poc'
+   si_mortality_target_variable=''
+   p1_uptake_target_variable='PHS_frp'
+   n1_uptake_target_variable='NIT_amm'
+   n2_uptake_target_variable='NIT_nit'
+   si_uptake_target_variable=''
+   do_uptake_target_variable='OXY_oxy'
+   c_uptake_target_variable='CAR_dic'
+   dbase = 'aed/aed_phyto_pars.csv'
+   diag_level = 10
+   min_rho =  900.0
+   max_rho = 1200.0
 /
