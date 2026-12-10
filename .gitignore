@@ -23,3 +23,8 @@ renv/*
 .*.swp
 sims/salton_sea/output/
 .ipynb_checkpoints/
+
+# generated outputs (regenerate with scripts/compare*.py)
+sims/salton_sea/figures/*.png
+sims/salton_sea/figures/*.csv
+*.log
