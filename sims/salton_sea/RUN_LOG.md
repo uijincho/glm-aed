@@ -16,7 +16,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
-| 11 | Grazing/growth sweep | SWEEPCOMMIT | `scripts/sweep.py` |
+| 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
 
 ## 1. Data trace
 
