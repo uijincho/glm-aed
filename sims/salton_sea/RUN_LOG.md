@@ -448,3 +448,7 @@ Paused (proposed, not started): river nutrient loads in the inflow (New/Alamo, R
 ## 24. Open VERIFY items
 
 obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level (and its datum vs NGVD29); basin width; inflow temperature, DO and nutrient loads; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+
+## 25. Deferred / data leads (2026-12-10)
+1. **DO spike QC (deferred).** miniDOT top-sensor peaks of 19-23 mg/L (~450% saturation) are taken as real for now. Later: check peak shape (single-hour spikes vs smooth diel rise) and whether adjacent sensors show the same peaks at the same time.
+2. **Plankton data lead (request pending).** Jin's mentor has plankton data: taxa/population counts and concentrations. Use: replace the LA green "dino" group with Salton taxa, set group biomass, and constrain chl:C (Xcc). Useful format: one row per sample (date, time, site/lat-lon, depth, taxon, count in cells/L or biovolume, method), plus chl-a and any C, N or P from the same samples.
