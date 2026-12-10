@@ -308,7 +308,7 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 
 | Item | Found | Page | Effect |
 |---|---|---|---|
-| Deployment | M1, M2 moorings **15 Mar - 13 Dec 2025** | p. 2, sec. 2.2.1 | **Our miniDOT file is 2024 (2024-05-18 -> 2025-01-03): a different deployment from the paper's. Same site as M1? VERIFY with Jin.** |
+| Deployment | M1, M2 moorings **15 Mar - 13 Dec 2025** | p. 2, sec. 2.2.1 | Our miniDOT file is 2024 (2024-05-18 -> 2025-01-03): a different deployment from the paper's. **Same site as M1: per Jin (2026-12-10), believed same site.** |
 | Mooring depths | M1 ~2.5 m, M2 ~11 m nominal; M1 sensors 0.5-1.0 m apart, M2 1-2 m | p. 2 | consistent with `glm3_shallow.nml` (2.5 m) |
 | Coordinates | not given in text, map only (Fig. 1) | p. 2 | keep map read-off (section 15, VERIFY) |
 | DO processing | factory salinity correction removed, Garcia & Gordon 1992 at 85 ppt; vs 10 Winkler samples DO is +1.2 mg/L high (sd 0.54): upper bound | p. 2 | obs DO may be ~1.2 mg/L high (if our 2024 file was processed the same way, VERIFY) |
@@ -344,4 +344,4 @@ Pages: site table p. 1, nutrients p. 3 ("-2-"), TDS p. 3 ("-3-") in both files. 
 
 ## 21. Open VERIFY items
 
-2024 mooring = M1 site?; obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
