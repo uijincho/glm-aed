@@ -52,6 +52,8 @@ wd = wd.resample("h").mean().reindex(obs.index).interpolate(limit_direction="bot
 
 # ---- model
 ds = xr.open_dataset(SIM / "output/output.nc", decode_times=False)
+if var not in ds:
+    sys.exit(f"{var} is not in output.nc: run the AED config (step 5b) first.")
 t0 = pd.Timestamp(ds["time"].attrs["units"].split("since")[1].strip())
 mtime = t0 + pd.to_timedelta(ds["time"].values, unit="h")
 z = ds["z"].values[:, :, 0, 0]                               # layer-top heights above bottom
