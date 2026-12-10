@@ -303,9 +303,24 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 
 - Config changed: nothing. Leads in the main paper: Appendix B polynomial, site table (coordinates, depths), bathymetry source behind Fig. 1.
 
-## 18. Repo notes
+## 18. Main paper mined: Arzeno-Soltero et al. 2026, *J. Hydrol.* 681:136726, doi:10.1016/j.jhydrol.2026.136726 (data: Dryad doi:10.5061/dryad.s7h44j1r1)
+
+| Item | Found | Page | Effect |
+|---|---|---|---|
+| Deployment | M1, M2 moorings **15 Mar - 13 Dec 2025** | p. 2, sec. 2.2.1 | **Our miniDOT file is 2024 (2024-05-18 -> 2025-01-03): a different deployment from the paper's. Same site as M1? VERIFY with Jin.** |
+| Mooring depths | M1 ~2.5 m, M2 ~11 m nominal; M1 sensors 0.5-1.0 m apart, M2 1-2 m | p. 2 | consistent with `glm3_shallow.nml` (2.5 m) |
+| Coordinates | not given in text, map only (Fig. 1) | p. 2 | keep map read-off (section 15, VERIFY) |
+| DO processing | factory salinity correction removed, Garcia & Gordon 1992 at 85 ppt; vs 10 Winkler samples DO is +1.2 mg/L high (sd 0.54): upper bound | p. 2 | obs DO may be ~1.2 mg/L high (if our 2024 file was processed the same way, VERIFY) |
+| Bathymetry | CDFW 2007, "Bathymetric contours (1 foot) - Salton Sea [ds426]", BIOS; from CH2M TIN `xysalt02_tin`; NGVD29; File Geodatabase, EPSG:3310. Download `https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/Public_Datasets/400_499/ds426.zip` (metadata DS0426.html) | p. 2 Fig. 1; refs p. 10 | **hypsography source.** Host blocked from sandbox: needs download by Jin |
+| Density (App. B) | rho(T,C) = rho_fw(T) + 43.679 - 0.728 C + 0.011 C² - 0.002 T C (C = specific conductance, mS/cm; rho_fw eq. B.2) fit to USBR major ions + Boehrer et al. 2010 | p. 9 | not used: GLM takes salinity, not conductance. At C 78, T 30: ~1045 kg/m³; UCLA lab 1054-1059 (Supp. Fig. 4) |
+| Salinity | ~85 g/L TDS June 2026; no conductivity-to-salinity conversion applies to Salton brine | p. 2, App. A | keeps 74 g/kg for 2024 (section 16) |
+| Morphometry | area ~650 km², max depth ~11 m, fetch ~52 km, level falling ~0.2 m/yr | pp. 2, 8 | bsn_len 50,000 consistent; synthetic area (~1,330 km²) ~2x too large |
+
+- Config changed: nothing.
+
+## 19. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 19. Open VERIFY items
+## 20. Open VERIFY items
 
-M1/M2 coordinates; TDS values (read off figure) and g/L -> g/kg density; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+2024 mooring = M1 site?; obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; TDS values (read off figure) and g/L -> g/kg density; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
