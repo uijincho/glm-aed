@@ -19,7 +19,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
 | 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
 | 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
-| 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | RWCOMMIT | `glm3*.nml` |
+| 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | 0634b96 | `glm3*.nml` |
 
 ## 1. Data trace
 
