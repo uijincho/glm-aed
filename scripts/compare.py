@@ -3,6 +3,10 @@
 Usage (from the repo root):
     python scripts/compare.py temp                 # temperature, step 5a
     python scripts/compare.py OXY_oxy              # dissolved oxygen, step 6 (mmol/m3 -> mg/L)
+    python scripts/compare.py OXY_oxy 0.6          # sensitivity: obs x 0.6 (if obs were NOT salinity-corrected)
+
+miniDOT DO is taken as salinity-corrected (Dryad M1 2025 file: DO + AOU = 4.2-5.2 mg/L,
+the S~72 saturation). The 2024 file has no AOU, so that is inferred (VERIFY).
 
 Inputs:  sims/salton_sea/output/output.nc, data/observations/miniDOT_interpolated.nc,
          data/forcing/depth.nc
@@ -31,6 +35,8 @@ OBS_TZ_SHIFT = pd.Timedelta(hours=-8)          # UTC -> PST
 O2_MMOL_TO_MGL = 0.032
 
 var = sys.argv[1] if len(sys.argv) > 1 else "temp"
+OBS_FACTOR = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
+tag = var if OBS_FACTOR == 1.0 else f"{var}_obsx{OBS_FACTOR:g}"
 obs_var, label, scale = {"temp": ("temp", "Temperature (C)", 1.0),
                          "OXY_oxy": ("O2", "DO (mg/L)", O2_MMOL_TO_MGL)}[var]
 
@@ -39,7 +45,7 @@ mo = xr.open_dataset(ROOT / "data/observations/miniDOT_interpolated.nc")
 hab = mo["depth"].values                                     # heights above bottom
 obs = mo[obs_var].to_pandas().T                              # time x sensor
 obs.index = obs.index + OBS_TZ_SHIFT
-obs = obs.resample("h").mean()
+obs = obs.resample("h").mean() * OBS_FACTOR
 wd = xr.open_dataset(ROOT / "data/forcing/depth.nc")["depth"].to_series()
 wd.index = wd.index + OBS_TZ_SHIFT                           # assume same clock as miniDOT (VERIFY)
 wd = wd.resample("h").mean().reindex(obs.index).interpolate(limit_direction="both")
@@ -77,7 +83,7 @@ for h in hab:
 met = pd.DataFrame(rows).round(3)
 out = SIM / "figures"
 out.mkdir(exist_ok=True)
-met.to_csv(out / f"metrics_{var}.csv", index=False)
+met.to_csv(out / f"metrics_{tag}.csv", index=False)
 print(met.to_string(index=False))
 
 # ---- plot: one panel per sensor (top first) + top-minus-bottom difference
@@ -98,5 +104,5 @@ ax[-1].axhline(0, c="k", lw=0.5)
 ax[-1].set_title(f"top ({top} m) minus bottom ({bot} m) sensor", fontsize=9, loc="left")
 ax[-1].set_xlabel("PST")
 plt.tight_layout()
-fig.savefig(out / f"fig_{var}_compare.png", dpi=110)
-print("wrote", out / f"fig_{var}_compare.png")
+fig.savefig(out / f"fig_{tag}_compare.png", dpi=110)
+print("wrote", out / f"fig_{tag}_compare.png")
