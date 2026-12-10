@@ -430,6 +430,13 @@ Paused (proposed, not started): river nutrient loads in the inflow (New/Alamo, R
 - Surface chl: 12 m column declines 20 -> 1.3 ug/L (sweep was tuned on 2.5 m column only); 2.5 m column 20 -> 38 (mid-Jul) -> 9.5.
 - Chl figs here lack MODIS (data on Oscar only).
 
+## 22c. Diurnal DO phase check (2026-12-10)
+- `scripts/diurnal.py` (after `compare.py OXY_oxy` for both columns; `compare.py` now writes `series_<tag>.csv`). Hour-of-day composite (PST), lag = best cross-correlation of 24 h-detrended hourly series (-12..12 h).
+- Obs: max 16-17 h, min 06-10 h, amplitude 4.7-11.1 mg/L.
+- Model top sensor (2.0 m hab): max 16-17 h, min 06 h, lag 0 h, r 0.64 (12 m) / 0.69 (2.5 m). Amplitude 0.29 / 0.57 mg/L (~20-40x too small).
+- Model 1.25 m: lag 2 h. Lower sensors (0.75, 0.25 m): out of phase (max at 01 h or 07 h; lag 3-12 h). Guess: night convective mixing carries surface water down in the model; not checked.
+- Output: figures/diurnal_OXY_oxy.csv, fig_OXY_oxy_diurnal.png.
+
 ## 23. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 - Model output (`output*/`) and sweep runs (`sweep/`) are gitignored.

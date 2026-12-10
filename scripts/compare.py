@@ -92,6 +92,7 @@ met = pd.DataFrame(rows).round(3)
 out = SIM / "figures"
 out.mkdir(exist_ok=True)
 met.to_csv(out / f"metrics_{tag}.csv", index=False)
+pd.concat({"obs": obs, "model": model}, axis=1).to_csv(out / f"series_{tag}.csv")  # hourly matched pairs (PST)
 print(met.to_string(index=False))
 
 # ---- plot: one panel per sensor (top first) + top-minus-bottom difference
