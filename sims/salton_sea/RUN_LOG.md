@@ -290,9 +290,22 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 - Effect: temperature unchanged to <0.01 °C RMSE; chl scores unchanged.
 - Water-balance target (fix still on hold): TDS roughly flat Jan -> Jul 2024 within scatter (~77 -> 78 g/L), so modelled salinity should stay ~74-75 g/kg over the run, not climb to 77 (12 m) or 96 (2.5 m).
 
-## 17. Repo notes
+## 17. Supplement mined (Arzeno-Soltero et al., J. Hydrol., S0022169426018238, mmc1.pdf, 6 pp.)
+
+| Item | Found | Where | Used? |
+|---|---|---|---|
+| TDS values | Figure only, no table (USBR 2004-2020, RWQCB 2023-, UCLA June 2026 gravimetric, 10 samples x 3) | Supp. Fig. 3, p. 4 | already read off (section 16) |
+| Density vs conductance | UCLA lab: 1054-1059 kg/m³ at 63-94 mS/cm (8 samples). USBR major ions + Boehrer et al. 2010 method: 1030-1052 at 53-80 mS/cm, polynomial fit (coefficients in main paper Appendix B, not in supplement) | Supp. Fig. 4, p. 5 | yes: confirms ~1.055 for g/L -> g/kg (74 g/kg kept) |
+| Morphometry 2026 | ~750 km², ~4.6 km³ (mean depth ~6 m), max depth ~11 m (Pacific Institute) | Supp. Figs. 1-2, pp. 2-3 (read off log axes, VERIFY) | check only: synthetic table area (~1,330 km²) ~1.8x too large |
+| Morphometry 2002 | ~950 km², ~9.3 km³, max ~15 m (Salton Sea Authority) | same | no |
+| M1/M2/MET/JPL coordinates, depths | not in supplement | main paper (Fig. 1 = Jin's site map) | no |
+| Hypsography / bathymetry | not in supplement; map contours come from the main paper | main paper | lead |
+
+- Config changed: nothing. Leads in the main paper: Appendix B polynomial, site table (coordinates, depths), bathymetry source behind Fig. 1.
+
+## 18. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 18. Open VERIFY items
+## 19. Open VERIFY items
 
 M1/M2 coordinates; TDS values (read off figure) and g/L -> g/kg density; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
