@@ -437,6 +437,9 @@ Paused (proposed, not started): river nutrient loads in the inflow (New/Alamo, R
 - Model 1.25 m: lag 2 h. Lower sensors (0.75, 0.25 m): out of phase (max at 01 h or 07 h; lag 3-12 h). Guess: night convective mixing carries surface water down in the model; not checked.
 - Output: figures/diurnal_OXY_oxy.csv, fig_OXY_oxy_diurnal.png.
 
+## 22d. DO equations and parameters (2026-12-10)
+- `do_equations_params.md`: every DO term, its equation from libaed-water 2.3.8 source (commit 86b892e~1) and the values set. Findings: SOD scales by min(3, fDO·fT); diatom/dino fT = 1; zoo respiration has no direct O2 term; Schmidt salinity clipped at 75.
+
 ## 23. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 - Model output (`output*/`) and sweep runs (`sweep/`) are gitignored.
