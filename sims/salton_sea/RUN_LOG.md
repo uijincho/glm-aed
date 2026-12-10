@@ -1,125 +1,134 @@
 # Salton Sea GLM-AED run log
 
-VERIFY = guess to check. PH = placeholder.
+Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm-aed` branch `salton-baseline`; laptop = `C:\Users\beane\Documents\GitHub\ss_h2s_chl_exploration`; Oscar as given.
 
-## 1. GLM
-- GLM 3.3.5 (Ubuntu 24.04 build), AED via `wq_lib = 'api'`.
-- Oscar: `tools/glm-3.3.5-portable.tar.xz` (bundled libs + loader; Oscar glibc too old for the plain build). Version check and Salton run OK on Oscar.
+## 0. Done so far
 
-## 2. Met: `bcs/met_salton.csv` (`scripts/make_met.py`)
-- Source: CIMIS Oasis #136, cleaned xlsx. Hour-ending PST.
-- Gaps: 2024-05-30 20:00 (1 h, interpolated); 2024-09-03 13:00 on (dropped). Record ends 2024-09-03 11:00.
-- QC-flagged values (16 T/RH `Y`, 3 wind `I`) kept: plausible.
+| # | Step | Commit | Output |
+|---|---|---|---|
+| 1 | GLM 3.3.5 running on Oscar (portable bundle) | f44c3f3 | `tools/glm-3.3.5-portable.tar.xz` |
+| 2 | Met driver from CIMIS | f44c3f3 | `bcs/met_salton.csv`, `scripts/make_met.py` |
+| 3 | Physics-only `glm3.nml` | c2a9359 | runs, no warnings |
+| 4 | Temperature vs miniDOT | 74b8b7e | `figures/fig_temp_compare.png`, `metrics_temp.csv` |
+| 5 | DO salinity-correction check | cc29c88, 62b5032 | `scripts/check_do_saturation.py` |
+| 6 | Minimal AED (O2, C, OM, sedflux) + DO vs miniDOT | ca0f6e5 | `figures/fig_OXY_oxy_compare.png` |
+| 7 | MODIS chl coverage check (Oscar) | ed6d14b | `scripts/modis_chl_check.py` |
+| 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
 
-| Item | Value | Note |
+## 1. Data trace
+
+| Data | Where | File / variable | Used for |
+|---|---|---|---|
+| Weather | repo | `data/forcing/Cleaned_CIMIS_Oasis_hourly_March1toSep3_2024.xlsx` (CIMIS Oasis #136, hour-ending PST) | met driver |
+| Water depth at mooring | repo | `data/forcing/depth.nc`: `depth` | start level check, depth conversion |
+| DO, temperature | repo | `data/observations/miniDOT_interpolated.nc`: `O2`, `temp`, `depth` = m above bottom, UTC | init profiles, comparison |
+| DO salinity correction | Dryad M1 2025 (`M1_dissolved_oxygen.nc`) | DO + AOU | showed DO is salinity-corrected |
+| Nutrients | laptop | `community_science_data_AIK - nutrients and probe.csv`: `nitrate`, `ammonia`, `phosphate` (units not stated) | N/P initial values |
+| Chl, sonde | laptop | `merged_ysi_h2s.xlsx - merged.csv`: `Chlorophyll (µg/L)` (EXO factory conversion), `depth (m)` | chl magnitude check |
+| Chl, satellite | Oscar | `/oscar/data/deeps/private/mfreilic/aglopez/Datasets/AQUA_CHL_2_CROPPED/*.nc`: `chlor_a` | chl timing check |
+| Hypsography | repo | original `glm3.nml` (2f9081b), synthetic | morphometry (PH) |
+| AED template | repo | `glm-examples/LakeAlexandrina/aed/aed.nml`, `aed_phyto_pars.csv` | all AED blocks |
+
+## 2. Examples and sources followed
+
+- Config template: Lake Alexandrina GLM-AED example, `glm-examples/LakeAlexandrina/` (shallow, polymictic, eutrophic, mildly saline). Starter values: `salton_sea_aed_starter_params.md` (FCR / LA / Woods comparison).
+- Phyto approach: Siebers et al. 2025, *Water Res. X* 28:100386, doi:10.1016/j.wroa.2025.100386 (GLM-AED 3.1.9, shallow eutrophic lakes, diatom + cyano groups, model vs satellite chl).
+- GLM: Hipsey et al. 2019, *GMD* 12:473-523, doi:10.5194/gmd-12-473-2019.
+- AED salinity function: `libaed-water/src/aed_bio_utils.F90` `phyto_salinity` (AquaticEcoDynamics GitHub).
+- Salton facts: Hung et al. 2024, *Sci. Rep.* 14:31247 (depth, anoxia, NH4, NO3, P); Tiffany et al. 2007 (chl 30-40 µg/L spring peaks, temperature 12-40 °C, groups); RWQCB Nov 2024 / Mar 2025 (TDS 68-86 g/L, TKN, ortho-P).
+- Longwave: Crawford & Duchon 1999, *J. Appl. Meteor.* 38:474. O2 saturation check: Garcia & Gordon 1992.
+- MODIS: NASA Aqua MODIS L3m DAY CHL, OCI algorithm (Hu et al. 2012).
+
+## 3. GLM
+
+- GLM 3.3.5 Ubuntu 24.04 build, `wq_lib = 'api'`. Oscar glibc too old, so the portable bundle is used: `~/opt/glmbundle/glm`.
+
+## 4. Met (`scripts/make_met.py`)
+
+| Item | Value | Source |
 |---|---|---|
-| Stamps | interval start, PST (0100 -> 00:00) | VERIFY GLM convention |
-| timezone | -8 | |
-| SW | CIMIS Sol Rad | |
-| LW | incoming, Brutsaert + Crawford & Duchon | `lw_type = 'LW_IN'` |
-| Clear-sky tau | 0.75 | PH, VERIFY |
+| Stamps | interval start, PST (0100 -> 00:00), `timezone = -8` | CIMIS convention; VERIFY GLM convention |
+| SW | `Sol Rad` | CIMIS |
+| LW | incoming: Brutsaert clear sky + cloud from SW, `lw_type = 'LW_IN'` | Crawford & Duchon 1999 |
+| Clear-sky tau | 0.75 | PH |
 | Station lat/lon | 33.53, -116.16 | VERIFY |
 | Wind | 2 m station, `wind_factor = 1.3` | KEY UNCERTAINTY |
-| Rain | mm/h x 0.024 -> m/day | none in run window |
+| Rain | mm/h x 0.024 -> m/day | none in window |
 
-Check: no NaNs; SW 0-936, LW 319-523, T 14.6-44.5, RH 10-81, wind 0.4-6.9; SW peak at solar noon. Plot `bcs/met_salton_check.png`.
+- Gaps: 2024-05-30 20:00 interpolated; record ends 2024-09-03 11:00. 19 QC-flagged values kept.
+- Check: no NaNs; SW 0-936, LW 319-523, T 14.6-44.5, RH 10-81, wind 0.4-6.9; SW peak at solar noon.
 
-## 3. `glm3.nml` (physics only, from LakeAlexandrina 3.3.5)
+## 5. Physics (`glm3.nml`, from LA 3.3.5 example)
 
-Data notes:
-- miniDOT `depth` = height above bottom (0.25-2.0 m); timestamps UTC.
-- `depth.nc` = water depth at mooring: 2.50 -> 2.12 m (May-Sep). Mooring is near shore, not in the basin.
-- miniDOT O2: median 3-9 mg/L, p90 11-18, p99 19-23 (up to ~450 % sat; VERIFY spikes). Salinity correction: Dryad M1 2025 file (`reduce_M1.py` applies none itself) has DO + AOU = 4.2 / 4.7 / 5.2 mg/L (p5/50/95) = S~72 saturation -> **corrected**. The 2024 file has no AOU, so 2024 is assumed corrected by the same pipeline (VERIFY with its source). Step 6: compare as-is; `compare.py OXY_oxy 0.6` as a sensitivity only.
-
-| Item | Value | Note |
+| Item | Value | Source |
 |---|---|---|
-| Hypsography | original synthetic, H -83.9 to -71.9 | area ~1,330 km2 (real ~850); PH, REPLACE |
-| Start surface | -72.2 m -> `lake_depth = 11.7` | VERIFY |
-| crest_elev | -71.9 | no outflow |
-| bsn_len / wid | 50,000 / 20,000 m | VERIFY |
-| Init temps | 26.4, 25.9, 25.6, 25.4 at 0.5-2.25 m; 25.4 below | deep values PH |
-| Salinity | 72 g/kg | |
-| Kw | 1.0 /m | PH |
-| Mixing, ce/ch/cd | LA values | |
-| Sediment | 2 zones (6, 13 m above bottom); mean 24/26, amp 6/8, peak doy 230 | |
-| Inflows/outflows | none | level falls too fast |
+| Hypsography | synthetic, H -83.9 to -71.9, ~1,330 km² (real ~850) | original glm3.nml; PH |
+| Start level | -72.2 m, `lake_depth = 11.7` | VERIFY |
+| bsn_len / wid | 50,000 / 20,000 m | context doc; VERIFY |
+| Init temp | 26.4, 25.9, 25.6, 25.4 at 0.5-2.25 m; 25.4 below | miniDOT 2024-05-18 daily mean; deep PH |
+| Salinity | 72 g/kg | RWQCB TDS |
+| Kw | 1.0 /m | PH (Secchi ~1-1.5 m) |
+| Mixing, ce/ch/cd | LA values | LA example |
+| Sediment | 2 zones (6, 13 m above bottom); mean 24/26 °C, amp 6/8, peak doy 230 | context doc |
+| Inflows / outflows | none | level falls too fast |
 
-## 4. Physics run
-- Completes, no warnings (sandbox + Oscar).
-- Surface temp 25.7 -> 34.2 -> 31.6 C. Level 11.69 -> 11.09 m (~5.7 mm/d vs mooring ~3.5 mm/d).
+- miniDOT `depth` = height above bottom (0.25-2.0 m), UTC. Mooring sits in ~2.5 m water (`depth.nc`: 2.50 -> 2.12 m): near shore, not the basin.
 
-## 5a. Temperature (`scripts/compare.py temp`)
-- Obs shifted UTC -> PST; sensors compared at depth below surface; hourly; Aug gap excluded.
+Results: runs clean. Surface 25.7 -> 34.2 -> 31.6 °C. Level 11.69 -> 11.09 m (~5.7 mm/d vs ~3.5 observed).
 
-| m above bottom | depth day 1 (m) | bias (C) | RMSE (C) |
-|---|---|---|---|
-| 2.00 | 0.50 | -0.72 | 1.35 |
-| 1.25 | 1.25 | -0.52 | 1.28 |
-| 0.75 | 1.75 | -0.46 | 1.31 |
-| 0.25 | 2.25 | -0.51 | 1.36 |
+Temperature (`compare.py temp`; obs UTC -> PST, compared at depth below surface):
 
-- Cold ~0.5-0.7 C; seasonal cycle right. Misses late-June warm step and late-July heat.
-- Diurnal stratification 0-2 C, mixes at night, in phase; obs have more 3-4 C spikes.
-- Suspects: wind_factor, Kw, shallow site vs 12 m column.
+| m above bottom | bias (°C) | RMSE (°C) |
+|---|---|---|
+| 2.00 | -0.72 | 1.35 |
+| 1.25 | -0.52 | 1.28 |
+| 0.75 | -0.46 | 1.31 |
+| 0.25 | -0.51 | 1.36 |
 
-## 5b. Minimal AED (`aed/aed.nml`)
-- Modules: sedflux (Constant2D), oxygen, carbon, organic_matter. From LA `aed.nml`; values from starter params doc.
-- Zone order: GLM zone 1 = deep (lowest). So `Fsed_oxy = -40, -30`, `Fsed_ch4 = 5, 1` (deep, shallow); `Fsed_dic = 20, 20`.
-- `bioshade_feedback = .false.` so temperature is unchanged (verified identical to physics run). Ke* values therefore inactive.
-- O2 init: 402, 348, 311, 277 mmol/m3 at 0.5-2.25 m (miniDOT day 1 / 0.032); 277 below. Deep value PH.
-- OM init / rates per plan (docr 2000, f_an 0.6, w_pom -0.03, etc.). N/P links set to ''; denitrification off; CH4 ebullition off.
-- `ionic = 0.1` (LA value; real ~1.5), `dic_initial = 3500` VERIFY.
+Cold ~0.5-0.7 °C. Diurnal stratification 0-2 °C in phase. Misses late-June and late-July heat.
 
-Run (sandbox): completes, no NaNs, O2 0-363 mmol/m3.
-- **pH at t0 = 7.04-7.07, not 8.2** (checkpoint fails). Likely alk_mode/ionic/DIC combination. Not fixed (no tuning); carbon doesn't feed back on O2 here.
-- `OXY_sat` is % saturation (215 % at t0, matching obs supersaturation).
-- Salinity rises 72 -> 76.5 g/kg with evaporation (no inflows).
-- Deep column (below the mooring depths) goes anoxic within a week.
+## 6. DO obs check
 
-## 6. DO (`scripts/compare.py OXY_oxy`; obs as-is)
+- miniDOT O2 median 3-9 mg/L, p99 19-23 (up to ~450 % sat; VERIFY spikes).
+- Dryad M1 2025: DO + AOU = 4.2 / 4.7 / 5.2 mg/L (p5/50/95) = saturation at S~72 -> salinity-corrected. 2024 file assumed the same (VERIFY). `compare.py OXY_oxy 0.6` = sensitivity only.
 
-| m above bottom | depth day 1 (m) | bias (mg/L) | RMSE (mg/L) | obs mean | model mean |
-|---|---|---|---|---|---|
-| 2.00 | 0.50 | -5.63 | 7.97 | 9.87 | 4.24 |
-| 1.25 | 1.25 | -2.88 | 5.77 | 7.02 | 4.15 |
-| 0.75 | 1.75 | -1.06 | 5.09 | 5.18 | 4.12 |
-| 0.25 | 2.25 | -0.35 | 4.94 | 4.44 | 4.09 |
+## 7. AED (`aed/aed.nml`)
 
-- Hours with DO < 2 mg/L: bottom sensor obs 43 %, model 1 %; top sensor obs 8 %, model 0 %.
-- Model DO is flat (~4 mg/L, near-saturated, no vertical gradient) and decays slowly to ~2.5 mg/L. Obs swing 0 -> 20+ mg/L daily, with top-minus-bottom up to 20 mg/L.
-- Main cause: no primary production in the model (no phytoplankton), so no daytime supersaturation; and the model's 2.5 m surface layer is too well mixed / not SOD-limited to give nightly near-bottom hypoxia at a 2.5 m site.
+Modules: sedflux (Constant2D), oxygen, carbon, nitrogen, phosphorus, organic_matter, phytoplankton. Starter values unless noted. `bioshade_feedback = .false.` (temperature identical to physics run).
 
-## How far off are we?
-- Temperature: close. Cold ~0.5-0.7 C, RMSE ~1.3 C, diurnal stratification in phase.
-- DO: far. The observed signal is a daily production/respiration cycle the minimal AED can't make. Bottom hypoxia (43 % of hours) is missed.
-- Level: falls ~5.7 mm/d vs ~3.5 mm/d observed (no inflows).
-- Top suspects: (1) no phytoplankton, (2) 12 m basin column vs 2.5 m near-shore site (SOD per unit volume much smaller), (3) wind_factor / land-station wind; then bathymetry, carbonate chemistry (pH 7 vs 8.2).
+| Item | Value | Source |
+|---|---|---|
+| Zone order | GLM zone 1 = deep | checked in output |
+| Fsed_oxy (deep, shallow) | -40, -30 | starter params |
+| Fsed_ch4 / dic | 5, 1 / 20, 20 | starter params (sulfate suppresses CH4) |
+| Fsed_amm / nit / frp | 5, 3 / -0.05, -0.1 / 0.3, 0.05 | starter params (Hung 2024 bottom NH4, internal P) |
+| O2 init | 402, 348, 311, 277 mmol/m³ at 0.5-2.25 m; 277 below | miniDOT 2024-05-18 / 0.032; deep PH |
+| DIC / pH / ionic | 3500 / 8.2 / 0.1 | VERIFY / RWQCB / LA value (real ~1.5) |
+| OM init | doc 150, docr 2000, don 30, donr 300, poc 150, pon 20, pop 1.5 | starter params (TKN, chl) |
+| OM rates | hydrol 0.01, Rdom 0.02, f_an 0.6, w_pom -0.03 | starter params |
+| Nitrification / denit | Rnitrif 0.05; Rdenit 0.5, Kdenit 10 | starter params |
+| PO4 adsorption | off | no suspended-solids module |
+| NH4 / NO3 / PO4 init | 62.1 / 29.2 / 3.88 mmol/m³ (0.87 / 0.409 / 0.12 mg/L), uniform | laptop nutrients csv, June 2022-23 sea-site medians (n 8 / 8 / 3); no spring 2024 samples. Units VERIFY: assumed mg N, mg P; if ion form, /1.2, /4.4, /3.1 |
+| Phyto groups | diatom = LA diatom; **dino = LA 'green' renamed (PH)**; cyano = LA cyano | LA pars; no dino in LA/FCR/Woods |
+| Phyto rates | LA values, not tuned | LA pars |
+| Salinity | LA `salTol = 0` (ignored) -> `-3`, S_opt 30, S_maxsp 90, S_bep 0.1 -> fSal = 1 at 72-77 | `phyto_salinity` model 3; window PH |
+| Phyto init | diatom 27, dino 20, cyano 25 mmol C/m³ (~20 µg chl/L) | PH |
+| Silica | off (`simSiUptake = 0`) | LA pars |
 
-## 7. Phytoplankton (`aed/aed.nml`, `aed/aed_phyto_pars.csv`)
-Followed: bundled Lake Alexandrina GLM-AED example (config); Siebers et al. 2025, *Water Res. X* 28:100386, doi:10.1016/j.wroa.2025.100386 (shallow eutrophic lakes, diatom + cyano groups, GLM vs satellite chl); Hipsey et al. 2019, *GMD* 12:473, doi:10.5194/gmd-12-473-2019.
+## 8. Chl observations
 
-- Added modules: nitrogen, phosphorus, phytoplankton. OM now mineralises to NIT_amm / PHS_frp; denitrification on (Rdenit 0.5, Kdenit 10). PO4 adsorption off. Silica off (simSiUptake = 0 in LA pars).
-- SDF zones (deep, shallow): Fsed_amm 5, 3; Fsed_nit -0.05, -0.1; Fsed_frp 0.3, 0.05 (starter params).
-- Groups (LA pars file, re-ordered): diatom = LA diatom, **dino = LA 'green' renamed (PH, no dino entry in LA/FCR/Woods)**, cyano = LA cyano. All rates LA, not tuned.
-- Salinity: LA pars had `salTol = 0` (salinity ignored). Set `salTol = -3` (growth suppression, flat window), S_opt 30, S_maxsp 90, S_bep 0.1 for all 3 groups -> fSal = 1 at 72-77 g/kg (checked in output). Window is a guess (PH, VERIFY).
-- p_initial: diatom 27, dino 20, cyano 25 mmol C/m3 (~20 ug chl/L total via Xcc). PH.
-- `bioshade_feedback` still `.false.`: phyto don't change light/temperature (physics identical).
+- Sonde: 3 dates in window (06-30 aqs; 08-26/27, 12 sites); ~10-50 µg/L near 2-2.5 m. No continuous chl record (mooring files have none). Source: laptop `merged_ysi_h2s.xlsx - merged.csv`; summary `chl_obs_inventory.md`.
+- MODIS (`scripts/modis_chl_check.py`, Oscar): Aqua L3m DAY `chlor_a`, 4 km, 88 px. 104/109 days have files, **44 have any valid pixel**, 34 have 10+; none in May. Monthly median 23-30 (Jun/Jul) -> 33-48 (late Aug/Sep). Sonde matchups: same order of magnitude; aqs close (47 vs 50), south basin MODIS 2-5x higher. Source: `modis_chl_assessment.md`.
+- Use: 8-day lake medians (days with 5+ px), log10, timing and direction only (Spearman). No bias/RMSE against MODIS. Sonde = order-of-magnitude check.
 
-N/P initial values (uniform with depth), `wq_init_vals` in glm3.nml:
-- Source: `community_science_data_AIK - nutrients and probe.csv` (ss_h2s_chl_exploration, not in this repo). No 2024 spring samples; used June 2022 + 2023 sea-site medians (ss*, excl. inflows in1/in2).
-- NH4 0.87 mg/L (n=8; bimodal: 2022 ~1.0, 2023 ~0.03) -> 62.1; NO3 0.409 (n=8) -> 29.2; PO4 0.12 (n=3, 2023) -> 3.88 mmol/m3.
-- **Units VERIFY:** assumed mg N/L and mg P/L. If reported as ion (NO3-, NH3, PO4 3-), true values are /4.4, /1.2, /3.1.
-- In-window check (2024-08-26/27): NO3 median 0.029 (n=5), PO4 0.14 (n=10, 0.05-0.45), no NH4.
-- Effect vs starter placeholders (amm 35, nit 3.6, frp 1.5): chl unchanged to 0.1 ug/L (not nutrient limited).
+## 9. Results with phytoplankton (sandbox run; Oscar pending)
 
-Run (sandbox, portable 3.3.5): completes, no NaNs, fSal = 1.
-- Surface chl 20 -> ~6 (median) -> 3 ug/L. Diatoms and cyanos fall to p0 by ~day 40; dino persists (low R_resp, slow settling).
-- Diatom fN 0.8, fP 0.9 at surface: losses are settling + respiration in the dark 12 m column (Kw 1.0, no bioshade), not nutrients. Cyano also hits T_max 35 C (fT = 0) on hottest days.
-- End of run vs Aug 2024 samples: model NO3 8.6 mmol/m3 (0.12 mg N/L) vs 0.029 obs; FRP 6.4 (0.20 mg P/L) vs 0.14 obs.
-- pH still 7.0-7.6 (not 8.2).
-
-Chl (`scripts/compare_chl.py`; MODIS part runs on Oscar only):
-- Sonde 06-30: obs 33-51 vs model 6; 08-26/27: obs 10-50 vs model 3.4. Model ~3-15x low.
+- Completes, no NaNs, fSal = 1.
+- Surface chl 20 -> ~6 (median) -> 3 µg/L. Sonde: 33-51 vs model 6 (06-30); 10-50 vs 3.4 (08-26/27). Model 3-15x low.
+- Diatoms and cyano drop to p0 by ~day 40; dino persists (low R_resp, slow settling). Surface fN 0.8, fP 0.9: losses are dark-column respiration + settling, not nutrients. Cyano hits T_max 35 °C on hottest days.
+- N/P init swap (starter -> data): chl change < 0.1 µg/L.
+- End vs Aug 2024 samples: NO3 0.12 vs 0.029 mg N/L; PO4 0.20 vs 0.14 mg P/L.
+- pH 7.0-7.6 (not 8.2).
 
 DO (`compare.py OXY_oxy`):
 
@@ -130,5 +139,16 @@ DO (`compare.py OXY_oxy`):
 | 0.75 | -1.82 | 5.22 |
 | 0.25 | -1.14 | 4.98 |
 
-- A diurnal DO cycle now appears but is small: surface daily range median 0.8 mg/L vs obs top sensor ~15. Not flat, still far off.
-- Top suspects: 12 m dark column vs 2.5 m site (phyto spend most time in the dark), Kw/light, LA growth/loss rates (freshwater, not tuned), dino PH group.
+- Surface daily DO range: model 0.8 mg/L vs obs ~15. Hours < 2 mg/L at bottom sensor: obs 43 %.
+
+## 10. How far off are we?
+
+- Temperature: close (cold ~0.6 °C, RMSE ~1.3).
+- DO: far. Daily cycle now present but ~20x too small; bottom hypoxia missed.
+- Chl: 3-15x low and declining; MODIS timing check pending on Oscar.
+- Level: falls ~5.7 vs ~3.5 mm/d (no inflows).
+- Top suspects: (1) 12 m dark basin column vs 2.5 m near-shore site; (2) Kw / light; (3) LA freshwater phyto rates, dino PH; (4) wind_factor; then bathymetry, carbonate chemistry.
+
+## 11. Open VERIFY items
+
+Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity window for phyto groups.
