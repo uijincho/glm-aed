@@ -15,7 +15,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 7 | MODIS chl coverage check (Oscar) | ed6d14b | `scripts/modis_chl_check.py` |
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
-| 10 | Zooplankton (LA zoo01) | ZOOCOMMIT | `aed/aed_zoop_pars.nml` |
+| 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
 
 ## 1. Data trace
 
