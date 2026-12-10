@@ -21,7 +21,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
 | 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | 0634b96 | `glm3*.nml` |
 | 15 | Real hypsography (CDFW ds426) | ebd33cc | `scripts/make_hypsography.py`, `data/bathymetry/` |
-| 16 | Water balance: synthetic inflow 27 m³/s, 2.4 g/kg | WBCOMMIT | `scripts/make_inflow.py`, `bcs/inflow_synthetic.csv` |
+| 16 | Water balance: synthetic inflow 27 m³/s, 2.4 g/kg | 4bd5343 | `scripts/make_inflow.py`, `bcs/inflow_synthetic.csv` |
 
 ## 1. Data trace
 
