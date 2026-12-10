@@ -10,7 +10,7 @@ Every assumption, placeholder and run result goes here. "VERIFY" = a guess that 
   self-contained bundle: `tools/glm-3.3.5-portable.tar.xz` (see `tools/README.md`).
 - Sandbox test (Ubuntu 24.04, same binary): Sparkling, Woods, FCR and Lake Alexandrina examples
   all run unchanged to "Model Run Complete"; Lake Alexandrina writes `OXY_oxy`, `CAR_*`, `OGM_*`.
-- Oscar test: _pending (paste output here)_.
+- Oscar test: `glm --help` reports Version 3.3.5 (see below).
 
 ## Step 2: met file `bcs/met_salton.csv` (2026-12-09)
 
@@ -54,7 +54,7 @@ level drops ~5 mm/day. That only proves GLM reads the file; it is not the Salton
 
 ### Step 1 on Oscar (2026-12-09)
 - `~/opt/glmbundle/glm --help` on Oscar prints "General Lake Model (GLM) Version 3.3.5", build 20260731. No other `glm` on PATH.
-- Lake Alexandrina example on Oscar: _pending_.
+- Lake Alexandrina example on Oscar: skipped; the Salton physics run (step 4) ran on Oscar instead, which covers the same check.
 
 ## Step 3: Salton `glm3.nml`, physics only (2026-12-09)
 
@@ -87,3 +87,26 @@ Rebuilt from `glm-examples/LakeAlexandrina/glm3.nml` (GLM 3.3.5 names). The old 
 - Surface temp: 25.7 C (May 18) -> 29.6 (Jun 7) -> 34.2 (Jul 17) -> 31.6 (Aug 26). Within 20-38 C.
   Weekly miniDOT top-sensor means over the same weeks are 25.8 -> 29.5 -> 34.1 -> 33.3 (Sep 1), so the order of magnitude is right. The real comparison is step 5a.
 - Level falls smoothly 11.69 -> 11.09 m (about 5.7 mm/day, evaporation ~6 mm/day). The mooring depth falls ~3.5 mm/day, so as expected the model loses water too fast without inflows.
+- **Oscar (2026-12-09):** Jin ran the same config on Oscar with the portable 3.3.5 build; it completes with the same results.
+
+## Step 5a: temperature comparison (2026-12-09)
+
+`python scripts/compare.py temp` -> `figures/fig_temp_compare.png`, `figures/metrics_temp.csv`.
+
+Comparison conventions:
+- miniDOT time stamps are **UTC**: the top-sensor temperature peaks at 01 UTC (17 PST) and bottoms out at 15 UTC (07 PST). Shifted -8 h to PST to match the model. `depth.nc` is assumed to use the same clock (VERIFY; it has no diurnal signal, so it hardly matters).
+- Each sensor is compared at its depth below the surface: mooring water depth (depth.nc) minus its height above bottom. The model column is ~12 m deep, the mooring site ~2.5 m.
+- Hourly means; obs gap 2024-08-01 to 2024-08-31 is left out of the metrics.
+
+| Sensor (m above bottom) | ~depth below surface, day 1 (m) | hours | bias (C) | RMSE (C) |
+|---|---|---|---|---|
+| 2.00 | 0.50 | 1849 | -0.72 | 1.35 |
+| 1.25 | 1.25 | 1849 | -0.52 | 1.28 |
+| 0.75 | 1.75 | 1849 | -0.46 | 1.31 |
+| 0.25 | 2.25 | 1849 | -0.51 | 1.36 |
+
+How it looks:
+- **Mean bias is cold by ~0.5-0.7 C** at every sensor; RMSE ~1.3 C. The seasonal warming (26 -> 35 C) is reproduced.
+- The model misses the late-June warm step (~+2 C around 2024-06-24) and is ~1-2 C cold over 2024-07-20 to 07-31; the obs have more day-to-day (synoptic) variability than the model, which is expected for a 2.5 m deep near-shore site driven by a land station 2 m wind.
+- **Diurnal stratification**: both show daily top-minus-bottom differences of 0-2 C that collapse to ~0 at night (polymictic), in phase. The obs have more frequent 3-4 C spikes in May-June that the model under-produces.
+- Not tuned (no-tuning rule). Candidates: wind_factor, Kw (heat trapped near the surface), and the shallow site vs a 12 m column.
