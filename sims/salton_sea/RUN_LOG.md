@@ -14,6 +14,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 6 | Minimal AED (O2, C, OM, sedflux) + DO vs miniDOT | ca0f6e5 | `figures/fig_OXY_oxy_compare.png` |
 | 7 | MODIS chl coverage check (Oscar) | ed6d14b | `scripts/modis_chl_check.py` |
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
+| 9 | MODIS product check; 2.5 m column test | (this commit) | `glm3_shallow.nml` |
 
 ## 1. Data trace
 
@@ -167,9 +168,35 @@ DO (`compare.py OXY_oxy`):
 - Level: falls ~5.7 vs ~3.5 mm/d (no inflows).
 - Top suspects: (1) 12 m dark basin column vs 2.5 m near-shore site; (2) Kw / light; (3) LA freshwater phyto rates, dino PH; (4) wind_factor; then bathymetry, carbonate chemistry.
 
-## 11. Repo notes
+## 11. MODIS product check (Jin asked: not deseasonalized?)
+
+- `compare_chl.py` reads the NASA files directly: Oscar `.../aglopez/Datasets/AQUA_CHL_2_CROPPED/AQUA_MODIS.<date>.L3m.DAY.CHL.x_chlor_a_clipped.nc`, `chlor_a` in mg/m³.
+- In `uijincho/salton_sea_cnn` (README, `dataprep.ipynb`), that folder is a read-only input (`CHL_DIR`). Only SST is deseasonalized (monthly climatology removed). CHL is kept raw; `MODIS_stacked/` CHL is gap-filled, `MODIS_stacked_raw/` is not. Neither stack is used here.
+- The values are absolute (21-61 mg/m³), not anomalies. **Not deseasonalized.**
+
+## 12. 2.5 m column test (`glm3_shallow.nml`, out `output_shallow/`)
+
+Why: the main suspect is the 12 m dark column vs the 2.5 m mooring site (sections 9-10). Structural change only: no rates changed.
+
+| Item | Baseline | Test | Source |
+|---|---|---|---|
+| H | -83.9 .. -71.9 (16 levels) | -74.7, -73.5, -72.7, -71.9 | top of synthetic table |
+| A | synthetic | same table, interpolated at -74.7 | PH |
+| lake_depth | 11.7 | 2.5 | `depth.nc` 2024-05-18 = 2.50 m |
+| zone_heights | 6, 13 | 1.25, 3.5 (zone 1 = bottom gets ~all flux, deep-zone rates) | PH |
+| Init depths | ..., 11.7 | ..., 2.5 | |
+
+Results (sandbox; `GLM_OUT=output_shallow` for the compare scripts):
+- Temperature: bias -0.45 to -0.85 °C, RMSE 1.4-1.8 (baseline 1.3).
+- Chl: surface 20 -> 39.6 (06-30) -> ~300 (08-26/27) -> 430 at the end. Direction now matches MODIS (rising), magnitude overshoots ~10x by late Aug. Dino drives it (to ~1,440 mmol C/m³); diatoms still crash.
+- DO bias -3.4 to -7.2 mg/L (worse than baseline). Surface daily range 1.6 mg/L (baseline 0.8, obs ~15). Bottom sensor < 2 mg/L: model 88 % of hours, obs 43 % (baseline 1 %). SOD of -40 mmol/m²/d over 2.5 m removes O2 ~5x faster per volume.
+- pH 7.1 -> 8.5 (CO2 drawdown by the bloom).
+- Artifact: salinity 72 -> 96 g/kg, because the same ~0.6 m evaporation (no inflows) removes ~25 % of a 2.5 m column. Level 2.5 -> 1.86 m (mooring 2.50 -> 2.12).
+- Read: the dark deep column was the main reason chl fell. In the shallow column, light is no longer limiting, so the untuned LA 'green'-as-dino group grows without a loss term (no grazing, no zooplankton). DO is still SOD-dominated, with too little daytime production at the sensors.
+
+## 13. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 12. Open VERIFY items
+## 14. Open VERIFY items
 
 Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity window for phyto groups.

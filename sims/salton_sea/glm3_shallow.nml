@@ -1,0 +1,111 @@
+! 2.5 m column test: glm3.nml with the column set to the mooring water depth. Rates unchanged.
+!-------------------------------------------------------------------------------
+! Salton Sea, physics + minimal AED (aed/aed.nml). GLM 3.3.5.
+! Built from glm-examples/LakeAlexandrina/glm3.nml (same GLM version, AED template).
+! Every placeholder is listed in RUN_LOG.md.
+!-------------------------------------------------------------------------------
+&glm_setup
+   sim_name        = 'SaltonSea'
+   max_layers      = 500
+   min_layer_vol   = 0.025
+   min_layer_thick = 0.15
+   max_layer_thick = 0.5
+   density_model   = 1
+   non_avg         = .true.
+/
+&wq_setup
+   wq_lib = 'api'
+   wq_nml_file = 'aed/aed.nml'
+   ode_method = 1
+   split_factor = 1
+   bioshade_feedback = .false.   ! keep physics identical to the physics-only run
+   repair_state = .true.
+/
+&light
+   light_mode = 0
+   n_bands = 4
+   light_extc = 1, 0.5, 2, 4
+   energy_frac = 0.51, 0.45, 0.035, 0.005
+   Benthic_Imin = 10
+   Kw = 1.0                  ! PLACEHOLDER: Secchi ~1-1.5 m -> Kd ~1-1.7 /m
+/
+&mixing
+   coef_mix_conv = 0.125
+   coef_wind_stir = 0.23
+   coef_mix_shear = 0.2
+   coef_mix_turb = 0.51
+   coef_mix_KH = 0.3
+   coef_mix_shreq = 0
+   deep_mixing = .true.
+   coef_mix_hyp = 0.5
+/
+&morphometry
+   lake_name  = 'SaltonSea'
+   latitude   = 33.3
+   longitude  = -115.8
+   crest_elev = -71.9
+   bsn_len    = 50000        ! PLACEHOLDER: verify for 2024 shoreline
+   bsn_wid    = 20000
+   bsn_vals   = 4
+   H = -74.7, -73.5, -72.7, -71.9     ! 2.5 m slab: top of the synthetic table (mooring water depth, depth.nc)
+   A = 1235035353, 1281241224, 1312463665, 1344000000   ! from the synthetic table (m2), PH
+/
+&time
+   timefmt  = 2
+   start    = '2024-05-18 00:00:00'
+   stop     = '2024-09-03 00:00:00'
+   dt       = 3600.0
+   timezone = -8             ! CIMIS is PST
+/
+&output
+   out_dir = 'output_shallow'
+   out_fn  = 'output'
+   nsave   = 1
+   csv_lake_fname = 'lake'
+/
+&init_profiles
+   lake_depth  = 2.5         ! mooring water depth 2024-05-18 (depth.nc 2.50 m); surface -72.2
+   num_depths  = 5
+   the_depths  = 0.5, 1.25, 1.75, 2.25, 2.5
+   the_temps   = 26.4, 25.9, 25.6, 25.4, 25.4   ! miniDOT 2024-05-18 daily mean; below 2.25 m PLACEHOLDER
+   the_sals    = 72, 72, 72, 72, 72
+   num_wq_vars = 4
+   wq_names    = 'OXY_oxy','NIT_amm','NIT_nit','PHS_frp'
+   wq_init_vals = 402, 348, 311, 277, 277,   ! OXY: miniDOT 2024-05-18 mean mg/L / 0.032; below 2.25 m PLACEHOLDER
+                  62.1, 62.1, 62.1, 62.1, 62.1,   ! NH4: 0.87 mg N/L, community science June 2022-23 sea-site median (units VERIFY)
+                  29.2, 29.2, 29.2, 29.2, 29.2,   ! NO3: 0.409 mg N/L, same source
+                  3.88, 3.88, 3.88, 3.88, 3.88    ! PO4: 0.12 mg P/L, same source (June 2023 only, n=3)
+/
+&meteorology
+   met_sw      = .true.
+   lw_type     = 'LW_IN'
+   rain_sw     = .false.
+   atm_stab    = 0
+   subdaily    = .true.
+   rad_mode    = 1
+   albedo_mode = 1
+   meteo_fl    = 'bcs/met_salton.csv'
+   wind_factor = 1.3         ! 2 m land station -> ~10 m over water; KEY UNCERTAINTY
+   sw_factor   = 1.0
+   lw_factor   = 1.0
+   ce = 0.0013
+   ch = 0.0013
+   cd = 0.0013
+/
+&inflow
+   num_inflows = 0
+/
+&outflow
+   num_outlet = 0
+/
+&sediment
+   benthic_mode = 2
+   sed_heat_model = 1
+   n_zones = 2
+   zone_heights = 1.25, 3.5  ! 2.5 m test: zone 1 = bottom, zone 2 = rest (nearly vertical sides, so zone 1 gets ~all flux)
+   sed_heat_Ksoil = 1.2, 1.2
+   sed_temp_depth = 0.5, 0.5
+   sed_temp_mean = 24, 26
+   sed_temp_amplitude = 6, 8
+   sed_temp_peak_doy = 230, 230
+/

@@ -4,6 +4,7 @@ Usage (from the repo root):
     python scripts/compare.py temp                 # temperature, step 5a
     python scripts/compare.py OXY_oxy              # dissolved oxygen, step 6 (mmol/m3 -> mg/L)
     python scripts/compare.py OXY_oxy 0.6          # sensitivity: obs x 0.6 (if obs were NOT salinity-corrected)
+    GLM_OUT=output_shallow python scripts/compare.py OXY_oxy   # other run dir; outputs get a _shallow suffix
 
 miniDOT DO is taken as salinity-corrected (Dryad M1 2025 file: DO + AOU = 4.2-5.2 mg/L,
 the S~72 saturation). The 2024 file has no AOU, so that is inferred (VERIFY).
@@ -20,6 +21,7 @@ Conventions (see RUN_LOG.md):
     depth_below_surface(t) = mooring water depth(t) - height above bottom.
   * GLM output time = hours since the start, in model time (PST, timezone = -8).
 """
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -36,7 +38,10 @@ O2_MMOL_TO_MGL = 0.032
 
 var = sys.argv[1] if len(sys.argv) > 1 else "temp"
 OBS_FACTOR = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
+GLM_OUT = os.environ.get("GLM_OUT", "output")
 tag = var if OBS_FACTOR == 1.0 else f"{var}_obsx{OBS_FACTOR:g}"
+if GLM_OUT != "output":
+    tag += GLM_OUT.replace("output", "")
 obs_var, label, scale = {"temp": ("temp", "Temperature (C)", 1.0),
                          "OXY_oxy": ("O2", "DO (mg/L)", O2_MMOL_TO_MGL)}[var]
 
@@ -51,7 +56,7 @@ wd.index = wd.index + OBS_TZ_SHIFT                           # assume same clock
 wd = wd.resample("h").mean().reindex(obs.index).interpolate(limit_direction="both")
 
 # ---- model
-ds = xr.open_dataset(SIM / "output/output.nc", decode_times=False)
+ds = xr.open_dataset(SIM / GLM_OUT / "output.nc", decode_times=False)
 if var not in ds:
     sys.exit(f"{var} is not in output.nc: run the AED config (step 5b) first.")
 t0 = pd.Timestamp(ds["time"].attrs["units"].split("since")[1].strip())

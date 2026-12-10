@@ -3,6 +3,7 @@
 Usage (from the repo root):
     python scripts/compare_chl.py            # on Oscar: model + MODIS + sonde
     python scripts/compare_chl.py --no-modis # anywhere: model + sonde only
+    GLM_OUT=output_shallow python scripts/compare_chl.py   # other run dir; outputs get a _shallow suffix
 
 MODIS (modis_chl_assessment.md): Aqua L3m DAY chlor_a, per-day median over valid pixels,
 day kept if >= 5 valid pixels, binned to 8-day windows (median of kept days), log10.
@@ -31,6 +32,8 @@ FIG = SIM / "figures"
 CHL_DIR = "/oscar/data/deeps/private/mfreilic/aglopez/Datasets/AQUA_CHL_2_CROPPED"
 WIN = (pd.Timestamp("2024-05-18"), pd.Timestamp("2024-09-03"))
 MIN_PX = 5
+GLM_OUT = os.environ.get("GLM_OUT", "output")
+SFX = GLM_OUT.replace("output", "")
 
 # EXO sonde chl (ug/L) in the run window, ~2-2.5 m (chl_obs_inventory.md)
 SONDE = pd.DataFrame({
@@ -40,7 +43,7 @@ SONDE = pd.DataFrame({
     "chl": [33, 36, 51, 50.5, 10.4, 16.3, 29.2, 23.4, 30.2, 12.2, 16.4]})
 
 # ---- model surface chl
-ds = xr.open_dataset(SIM / "output/output.nc", decode_times=False)
+ds = xr.open_dataset(SIM / GLM_OUT / "output.nc", decode_times=False)
 if "PHY_tchla" not in ds:
     sys.exit("PHY_tchla is not in output.nc: run the phytoplankton AED config first.")
 t0 = pd.Timestamp(ds["time"].attrs["units"].split("since")[1].strip())
@@ -89,11 +92,11 @@ if modis is not None and len(modis):
     print(j.round(2).to_string())
     print(f"Spearman rho (8-day bins, n={len(j)}): {rho:.2f}")
     out.append(dict(metric="spearman_rho_8day", n=len(j), value=round(rho, 3)))
-    j.to_csv(FIG / "chl_8day_bins.csv")
+    j.to_csv(FIG / f"chl_8day_bins{SFX}.csv")
 for _, r in SONDE.iterrows():
     out.append(dict(metric=f"sonde {r.date.date()} {r.site}", n=1,
                     value=f"obs {r.chl} / model {daily.get(r.date, np.nan):.1f}"))
-pd.DataFrame(out).to_csv(FIG / "metrics_chl.csv", index=False)
+pd.DataFrame(out).to_csv(FIG / f"metrics_chl{SFX}.csv", index=False)
 print(pd.DataFrame(out).to_string(index=False))
 
 # ---- plot (log y)
@@ -107,9 +110,9 @@ ax.scatter(SONDE.date, SONDE.chl, marker="x", color="k", zorder=3, label="EXO so
 ax.set_yscale("log")
 ax.set_ylabel("Chl-a (ug/L, mg/m3)")
 ax.set_xlim(*WIN)
-ax.set_title("Surface chlorophyll: GLM-AED vs MODIS and sonde (timing check, not calibration)")
+ax.set_title(f"Surface chlorophyll ({GLM_OUT}): GLM-AED vs MODIS and sonde (timing check, not calibration)")
 ax.legend(fontsize=8, loc="lower left")
 fig.tight_layout()
 FIG.mkdir(exist_ok=True)
-fig.savefig(FIG / "fig_chl_compare.png", dpi=150)
-print(f"wrote {FIG / 'fig_chl_compare.png'}")
+fig.savefig(FIG / f"fig_chl_compare{SFX}.png", dpi=150)
+print(f"wrote {FIG / f'fig_chl_compare{SFX}.png'}")
