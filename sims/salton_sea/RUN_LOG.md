@@ -18,6 +18,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
 | 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
+| 13 | Salinity 72 -> 74 g/kg from TDS | SALCOMMIT | `glm3*.nml` |
 
 ## 1. Data trace
 
@@ -280,9 +281,18 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 - Lead: the map shows real bathymetry contours (-68 to -84 m). Its source paper/dataset may hold a hypsography to replace the synthetic table. Find the citation.
 - Water balance (synthetic inflow to track `depth.nc`): on hold until Jin says go.
 
-## 16. Repo notes
+## 16. Initial salinity from TDS
+
+- Source: Supp. Fig. 3 of the paper Jin shared (Appendix A: USBR quarterly TDS 2004-2020, https://www.usbr.gov/lc/region/programs/saltonsea.html; RWQCB quarterly 2023-present, https://www.waterboards.ca.gov/coloradoriver/water_issues/programs/salton_sea/salton-sea-water-quality.html; UCLA gravimetric, June 2026). Axis says mg/L, values are g/L. Conductivity-to-salinity conversions don't apply to Salton brine (paper).
+- Values read off the figure (VERIFY): RWQCB late 2023 / Jan 2024 73-82 (median ~77); Apr-Jul 2024 75-81 (median ~78); late 2024 68-86; 2025 65-83. UCLA 2026: 82-86. USBR rise ~2016-2020: ~58 -> 75 (~4 g/L/yr).
+- RWQCB PDFs (`Apr2024_SS_data.pdf`, `Jul2024_SS_data.pdf`) not read: waterboards.ca.gov is blocked from the sandbox. No station names yet, so no M1-nearest value.
+- `the_sals` 72 -> **74 g/kg** (both configs): 78 g/L / brine density ~1.055 (VERIFY). Uncertainty: 2024 scatter 65-86 g/L (~62-81 g/kg).
+- Effect: temperature unchanged to <0.01 °C RMSE; chl scores unchanged.
+- Water-balance target (fix still on hold): TDS roughly flat Jan -> Jul 2024 within scatter (~77 -> 78 g/L), so modelled salinity should stay ~74-75 g/kg over the run, not climb to 77 (12 m) or 96 (2.5 m).
+
+## 17. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 17. Open VERIFY items
+## 18. Open VERIFY items
 
-M1/M2 coordinates; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+M1/M2 coordinates; TDS values (read off figure) and g/L -> g/kg density; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
