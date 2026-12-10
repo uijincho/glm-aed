@@ -29,7 +29,7 @@ Check: no NaNs; SW 0-936, LW 319-523, T 14.6-44.5, RH 10-81, wind 0.4-6.9; SW pe
 Data notes:
 - miniDOT `depth` = height above bottom (0.25-2.0 m); timestamps UTC.
 - `depth.nc` = water depth at mooring: 2.50 -> 2.12 m (May-Sep). Mooring is near shore, not in the basin.
-- miniDOT O2: median 3-9 mg/L, p90 11-18, p99 19-23 vs saturation ~4-5 mg/L at 72 g/kg. Salinity correction UNKNOWN: Dryad doi:10.5061/dryad.s7h44j1r1 landing page gives mg/L only; README / reduce_M1.py not readable from here (bot check). Step 6 plan: compare model with obs both as-is and x salinity factor (~0.6), until confirmed.
+- miniDOT O2: median 3-9 mg/L, p90 11-18, p99 19-23 vs saturation ~4-5 mg/L at 72 g/kg. Salinity correction UNKNOWN: Dryad doi:10.5061/dryad.s7h44j1r1 landing page gives mg/L only; `reduce_M1.py` applies no correction (just loads `dissolved_oxygen`, `AOU` and resamples); any correction was upstream. Check: `scripts/check_do_saturation.py` (DO + AOU vs saturation at S=0 / 72). Step 6 plan: compare model with obs both as-is and x salinity factor (~0.6), until confirmed.
 
 | Item | Value | Note |
 |---|---|---|
