@@ -17,7 +17,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
-| 12 | M1 site matchups | M1COMMIT | `compare_chl.py`, `sweep.py` |
+| 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
 
 ## 1. Data trace
 
