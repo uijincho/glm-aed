@@ -192,6 +192,22 @@ Results (sandbox; `GLM_OUT=output_shallow` for the compare scripts):
 - DO bias -3.4 to -7.2 mg/L (worse than baseline). Surface daily range 1.6 mg/L (baseline 0.8, obs ~15). Bottom sensor < 2 mg/L: model 88 % of hours, obs 43 % (baseline 1 %). SOD of -40 mmol/m²/d over 2.5 m removes O2 ~5x faster per volume.
 - pH 7.1 -> 8.5 (CO2 drawdown by the bloom).
 - Artifact: salinity 72 -> 96 g/kg, because the same ~0.6 m evaporation (no inflows) removes ~25 % of a 2.5 m column. Level 2.5 -> 1.86 m (mooring 2.50 -> 2.12).
+- Oscar (64e8df9): identical sonde matchups. **MODIS 8-day Spearman rho = +0.47 (n=10)** (baseline -0.52).
+
+| bin centre | MODIS | days | model |
+|---|---|---|---|
+| 06-23 | 27.9 | 4 | 34.7 |
+| 07-01 | 25.9 | 5 | 40.3 |
+| 07-09 | 21.4 | 2 | 51.7 |
+| 07-17 | 34.3 | 3 | 64.1 |
+| 07-25 | 22.2 | 5 | 84.3 |
+| 08-02 | 22.3 | 5 | 113.2 |
+| 08-10 | 32.5 | 3 | 147.2 |
+| 08-18 | 24.7 | 5 | 222.2 |
+| 08-26 | 39.4 | 5 | 297.5 |
+| 09-03 | 60.9 | 3 | 402.8 |
+
+- Early bins match in magnitude (35-40 vs 26-28). MODIS is flat through Jul then rises late Aug; model rises steadily and exponentially (~12x). Positive rho comes from both ending high, not from matching shape.
 - Read: the dark deep column was the main reason chl fell. In the shallow column, light is no longer limiting, so the untuned LA 'green'-as-dino group grows without a loss term (no grazing, no zooplankton). DO is still SOD-dominated, with too little daytime production at the sensors.
 
 ## 13. Repo notes
