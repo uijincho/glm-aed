@@ -14,7 +14,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 6 | Minimal AED (O2, C, OM, sedflux) + DO vs miniDOT | ca0f6e5 | `figures/fig_OXY_oxy_compare.png` |
 | 7 | MODIS chl coverage check (Oscar) | ed6d14b | `scripts/modis_chl_check.py` |
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
-| 9 | MODIS product check; 2.5 m column test | (this commit) | `glm3_shallow.nml` |
+| 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
 
 ## 1. Data trace
 
