@@ -19,6 +19,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
 | 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
 | 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
+| 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | RWCOMMIT | `glm3*.nml` |
 
 ## 1. Data trace
 
@@ -318,9 +319,29 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 
 - Config changed: nothing.
 
-## 19. Repo notes
+## 19. RWQCB 2024 station data (`Apr2024_SS_data.pdf`, `Jul2024_SS_data.pdf`, from Jin; source page in section 16)
+
+All stations are south basin (none near M1).
+
+| Date | Station | Lat, Lon | TDS (mg/L) | SpC (µS/cm) | ortho-P (mg P/L) | NO3 (mg N/L) | NH4 (mg N/L) | TKN | TP |
+|---|---|---|---|---|---|---|---|---|---|
+| 2024-04-23 | USGS02 | 33.233, -115.750 | 78,000 | 88,621 | 0.073 | 0.066 | 0.1 | 7.2 | 0.17 |
+| 2024-04-23 | USGS03 | 33.233, -115.633 | 54,000 | 86,519 | 0.018 | 1.4 | 0.5 | 5.7 | 0.31 |
+| 2024-04-23 | USGS05 | 33.149, -115.728 | 78,000 | 87,978 | ND | 0.2 | 0.2 | 5.4 | 0.16 |
+| 2024-07-16 | USGS03 | 33.233, -115.633 | 75,000 | 90,384 | 0.018 | 0.16 | 0.5 | 5.4 | 0.18 |
+| 2024-07-16 | USGS05 | 33.149, -115.728 | 81,000 | 87,543 | 0.017 | ND | 0.7 | 6.2 | 0.19 |
+
+Pages: site table p. 1, nutrients p. 3 ("-2-"), TDS p. 3 ("-3-") in both files. ND: ortho-P < 0.016, NO3 < 0.0038.
+
+- TDS: 78 g/L mean of 4 samples (USGS03 Apr 54 g/L excluded: SpC is normal at 86.5 mS/cm, so the TDS looks like a lab outlier; also NO3 1.4, inflow-influenced?). Matches the figure read-off. Density via App. B at SpC 88 mS/cm, 25 °C: ~1,057 kg/m³ -> **74 g/kg kept** (now from data, not the figure).
+- No drift Apr -> Jul (78 -> 78 g/L): water-balance target unchanged (~74 g/kg flat).
+- **N/P initial values replaced** with RWQCB 2024-04-23 USGS02 + USGS05 (lab methods, units explicit, closest date): NH4 0.15 mg N/L = 10.7, NO3 0.133 = 9.5, ortho-P 0.04 (ND as half DL) = 1.3 mmol/m³. Was community-science June medians (62.1 / 29.2 / 3.88).
+- Unit check on the community csv: its NO3 (0.41) and PO4 (0.12) are ~3x RWQCB, close to the 4.4x / 3.1x ion-vs-element factors. Suggests the community values are mg NO3/L and mg PO4/L (VERIFY), so the earlier conversion overstated them.
+- Effect (sandbox sweep rerun, 2.5 m): best run unchanged (Rgrz 0.25, K 41.7, Rg 0.7); sonde lRMSE 0.26 -> 0.23, M1 sites 0.25; chl 06-30 / 08-26 = 31 / 15. Others within a few %. Not nutrient-limited.
+
+## 20. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 20. Open VERIFY items
+## 21. Open VERIFY items
 
-2024 mooring = M1 site?; obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; TDS values (read off figure) and g/L -> g/kg density; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+2024 mooring = M1 site?; obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
