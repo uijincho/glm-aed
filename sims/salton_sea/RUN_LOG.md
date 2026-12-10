@@ -61,3 +61,36 @@ Data notes:
 - Cold ~0.5-0.7 C; seasonal cycle right. Misses late-June warm step and late-July heat.
 - Diurnal stratification 0-2 C, mixes at night, in phase; obs have more 3-4 C spikes.
 - Suspects: wind_factor, Kw, shallow site vs 12 m column.
+
+## 5b. Minimal AED (`aed/aed.nml`)
+- Modules: sedflux (Constant2D), oxygen, carbon, organic_matter. From LA `aed.nml`; values from starter params doc.
+- Zone order: GLM zone 1 = deep (lowest). So `Fsed_oxy = -40, -30`, `Fsed_ch4 = 5, 1` (deep, shallow); `Fsed_dic = 20, 20`.
+- `bioshade_feedback = .false.` so temperature is unchanged (verified identical to physics run). Ke* values therefore inactive.
+- O2 init: 402, 348, 311, 277 mmol/m3 at 0.5-2.25 m (miniDOT day 1 / 0.032); 277 below. Deep value PH.
+- OM init / rates per plan (docr 2000, f_an 0.6, w_pom -0.03, etc.). N/P links set to ''; denitrification off; CH4 ebullition off.
+- `ionic = 0.1` (LA value; real ~1.5), `dic_initial = 3500` VERIFY.
+
+Run (sandbox): completes, no NaNs, O2 0-363 mmol/m3.
+- **pH at t0 = 7.04-7.07, not 8.2** (checkpoint fails). Likely alk_mode/ionic/DIC combination. Not fixed (no tuning); carbon doesn't feed back on O2 here.
+- `OXY_sat` is % saturation (215 % at t0, matching obs supersaturation).
+- Salinity rises 72 -> 76.5 g/kg with evaporation (no inflows).
+- Deep column (below the mooring depths) goes anoxic within a week.
+
+## 6. DO (`scripts/compare.py OXY_oxy`; obs as-is)
+
+| m above bottom | depth day 1 (m) | bias (mg/L) | RMSE (mg/L) | obs mean | model mean |
+|---|---|---|---|---|---|
+| 2.00 | 0.50 | -5.63 | 7.97 | 9.87 | 4.24 |
+| 1.25 | 1.25 | -2.88 | 5.77 | 7.02 | 4.15 |
+| 0.75 | 1.75 | -1.06 | 5.09 | 5.18 | 4.12 |
+| 0.25 | 2.25 | -0.35 | 4.94 | 4.44 | 4.09 |
+
+- Hours with DO < 2 mg/L: bottom sensor obs 43 %, model 1 %; top sensor obs 8 %, model 0 %.
+- Model DO is flat (~4 mg/L, near-saturated, no vertical gradient) and decays slowly to ~2.5 mg/L. Obs swing 0 -> 20+ mg/L daily, with top-minus-bottom up to 20 mg/L.
+- Main cause: no primary production in the model (no phytoplankton), so no daytime supersaturation; and the model's 2.5 m surface layer is too well mixed / not SOD-limited to give nightly near-bottom hypoxia at a 2.5 m site.
+
+## How far off are we?
+- Temperature: close. Cold ~0.5-0.7 C, RMSE ~1.3 C, diurnal stratification in phase.
+- DO: far. The observed signal is a daily production/respiration cycle the minimal AED can't make. Bottom hypoxia (43 % of hours) is missed.
+- Level: falls ~5.7 mm/d vs ~3.5 mm/d observed (no inflows).
+- Top suspects: (1) no phytoplankton, (2) 12 m basin column vs 2.5 m near-shore site (SOD per unit volume much smaller), (3) wind_factor / land-station wind; then bathymetry, carbonate chemistry (pH 7 vs 8.2).

@@ -1,0 +1,125 @@
+!-------------------------------------------------------------------------------
+! Salton Sea minimal AED (GLM 3.3.5): sedflux + oxygen + carbon + organic matter
+! From glm-examples/LakeAlexandrina/aed/aed.nml; Salton values from
+! salton_sea_aed_starter_params.md. Units: mmol/m3, fluxes mmol/m2/d.
+! GLM zone 1 = deep basin (lowest), zone 2 = margins (see &sediment in glm3.nml).
+!-------------------------------------------------------------------------------
+&aed_models
+   models = 'aed_sedflux',
+            'aed_oxygen',
+            'aed_carbon',
+            'aed_organic_matter'
+/
+
+&aed_sedflux
+   sedflux_model = 'Constant2D'
+/
+&aed_sed_const2d
+   n_zones = 2
+   active_zones = 1,2
+   Fsed_oxy = -40, -30          ! deep, shallow
+   Fsed_dic = 20, 20
+   Fsed_ch4 = 5, 1              ! deep, shallow (sulfate suppresses methanogenesis)
+/
+
+&aed_oxygen
+  oxy_initial       = 300.0     ! overridden by wq_init_vals in glm3.nml
+  Fsed_oxy          = -30.0
+  Ksed_oxy          =  25.0
+  theta_sed_oxy     =   1.08
+  Fsed_oxy_variable = 'SDF_Fsed_oxy'
+  oxy_min           = 0
+  oxy_max           = 500
+/
+
+&aed_carbon
+  !-- DIC and pH --
+   dic_initial = 3500           ! VERIFY vs alkalinity / BROM ICs
+   Fsed_dic = 20
+   Ksed_dic = 53.44356
+   theta_sed_dic = 1.08
+   Fsed_dic_variable = 'SDF_Fsed_dic'
+   pH_initial = 8.2
+   atm_co2 = 425e-6
+   co2_model = 1
+   alk_mode = 1
+   ionic = 0.1                  ! LA value; Salton brine is ~1.5 (not changed today)
+   co2_piston_model = 1
+  !-- CH4 --
+   ch4_initial = 1
+   Rch4ox = 0.1
+   Kch4ox = 0.2
+   vTch4ox = 1.2
+   Ksed_ch4 = 3.437
+   theta_sed_ch4 = 1.08
+   methane_reactant_variable = 'OXY_oxy'
+   atm_ch4 = 1.76e-6
+   ch4_piston_model = 1
+   Fsed_ch4_variable = 'SDF_Fsed_ch4'
+   ebb_model = 0                ! ebullition off
+/
+
+&aed_organic_matter
+   !-- Initial concentrations (mmol/m3)
+     poc_initial  = 150
+     doc_initial  = 150
+     pon_initial  =  20
+     don_initial  =  30
+     pop_initial  =   1.5
+     dop_initial  =   0.5
+     docr_initial = 2000
+     donr_initial = 300
+     dopr_initial =   3
+     cpom_initial =   0
+   !-- Breakdown and mineralisation
+     Rdom_minerl  = 0.02
+     Rpoc_hydrol  = 0.01
+     Rpon_hydrol  = 0.01
+     Rpop_hydrol  = 0.01
+     theta_hydrol = 1.07
+     theta_minerl = 1.07
+     Kpom_hydrol  = 33.66593
+     Kdom_minerl  = 22.36079
+     simDenitrification = 0      ! no nitrogen module
+     dom_miner_oxy_reactant_var = 'OXY_oxy'
+     doc_miner_product_variable = 'CAR_dic'
+     don_miner_product_variable = ''
+     dop_miner_product_variable = ''
+     dom_miner_nit_reactant_var = ''
+     f_an = 0.6
+     K_nit = 10.0
+   !-- Refractory pools
+     simRPools    = .true.
+     Rdomr_minerl = 0.0001
+     Rcpom_bdown  = 0.05350772
+     X_cpom_n     = 0.005
+     X_cpom_p     = 0.001
+   !-- Light (inactive: bioshade_feedback = .false. in glm3.nml)
+     KeDOM         = 0.03
+     KePOM         = 0.096
+     KeDOMR        = 0.011      ! LA 0.15 scaled by 150/2000 (docr raised)
+     KeCPOM        = 0.00096
+     simphotolysis = .false.
+     photo_c       = 0.75
+   !-- Settling
+     settling     = 1
+     w_pom        = -0.03
+     d_pom        = 1e-5
+     rho_pom      = 1.2e3
+     w_cpom       = -0.01
+     d_cpom       = 1e-5
+     rho_cpom     = 1.4e3
+   !-- Sediment
+     resuspension = 0
+     resus_link   = ''
+     sedimentOMfrac = 0.0002
+     Xsc = 0.5
+     Xsn = 0.05
+     Xsp = 0.005
+     Fsed_doc = 1.408053
+     Fsed_don = 0.0
+     Fsed_dop = 0.0
+     Ksed_dom = 93.12891
+     theta_sed_dom = 1.057064
+     diag_level = 10
+/

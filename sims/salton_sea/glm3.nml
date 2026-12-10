@@ -1,5 +1,5 @@
 !-------------------------------------------------------------------------------
-! Salton Sea, physics only. GLM 3.3.5.
+! Salton Sea, physics + minimal AED (aed/aed.nml). GLM 3.3.5.
 ! Built from glm-examples/LakeAlexandrina/glm3.nml (same GLM version, AED template).
 ! Every placeholder is listed in RUN_LOG.md.
 !-------------------------------------------------------------------------------
@@ -11,6 +11,14 @@
    max_layer_thick = 0.5
    density_model   = 1
    non_avg         = .true.
+/
+&wq_setup
+   wq_lib = 'api'
+   wq_nml_file = 'aed/aed.nml'
+   ode_method = 1
+   split_factor = 1
+   bioshade_feedback = .false.   ! keep physics identical to the physics-only run
+   repair_state = .true.
 /
 &light
    light_mode = 0
@@ -60,7 +68,9 @@
    the_depths  = 0.5, 1.25, 1.75, 2.25, 11.7
    the_temps   = 26.4, 25.9, 25.6, 25.4, 25.4   ! miniDOT 2024-05-18 daily mean; below 2.25 m PLACEHOLDER
    the_sals    = 72, 72, 72, 72, 72
-   num_wq_vars = 0
+   num_wq_vars = 1
+   wq_names    = 'OXY_oxy'
+   wq_init_vals = 402, 348, 311, 277, 277   ! miniDOT 2024-05-18 mean mg/L / 0.032; below 2.25 m PLACEHOLDER
 /
 &meteorology
    met_sw      = .true.
