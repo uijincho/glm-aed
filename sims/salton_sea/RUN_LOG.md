@@ -252,7 +252,18 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 - Best sonde fit: Rgrz 0.25, other values LA. Chl 21 -> peak ~43 (late Jul / early Aug) -> 13 by end. Dino dominates; diatoms gone by ~day 50, cyano fades through Jul.
 - Knife-edge: Rgrz 0.1 = runaway, 0.5 = collapse. Not a robust calibration.
 - DO is not fixed by any run. The largest daily range (4.4 mg/L, still ~1/3 obs) and the closest hypoxia (50 %) only come with unrealistic chl (> 1,000). DO is limited by something other than phyto biomass: suspects SOD -40 over 2.5 m, salinity artifact (96 g/kg), light (Kw 1.0, no bioshade), and a 1-D column vs a near-shore site.
-- MODIS rho for the best run: pending (Oscar). Best run peaks in early Aug and falls, while MODIS rises in late Aug, so rho may be low.
+- Oscar (3020f9c): same scores as sandbox, plus MODIS rho. Best sonde run **rho -0.65**. Every run with rho > 0 (+0.46 to +0.47) is weak/no grazing and runs away to 400-1,400. Runs that collapse: -0.04 to -0.46.
+
+| Run | sonde lRMSE | MODIS rho |
+|---|---|---|
+| Rgrz 0.25, K 41.7, Rg 0.7 | 0.26 | -0.65 |
+| Rgrz 0.25, K 150, Rg 0.7 | 0.99 | +0.47 |
+| no grazing, Rg 0.7 | 1.02 | +0.47 |
+| Rgrz 0.25, K 150, Rg 2.1 | 1.19 | -0.61 |
+| Rgrz 1.1 (LA), Rg 0.7 | 1.90 | -0.46 |
+
+- Read: no run fits both magnitude (sonde) and timing (MODIS). MODIS is flat through Jul and rises late Aug; the model either grows steadily (runaway, right direction) or blooms and is grazed down (right size, wrong timing). The late-Aug rise isn't reproduced by any grazing/growth pair. Positive rho here only means "ends high".
+- Sweep run on a column whose salinity climbs 72 -> 96 g/kg and concentrates everything ~25 % (no inflow). Fix that before reading more into rates.
 
 ## 15. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
