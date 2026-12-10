@@ -18,7 +18,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
 | 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
-| 13 | Salinity 72 -> 74 g/kg from TDS | SALCOMMIT | `glm3*.nml` |
+| 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
 
 ## 1. Data trace
 
