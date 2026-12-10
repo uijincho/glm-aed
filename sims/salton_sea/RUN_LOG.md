@@ -15,6 +15,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 7 | MODIS chl coverage check (Oscar) | ed6d14b | `scripts/modis_chl_check.py` |
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
+| 10 | Zooplankton (LA zoo01) | ZOOCOMMIT | `aed/aed_zoop_pars.nml` |
 
 ## 1. Data trace
 
@@ -210,9 +211,26 @@ Results (sandbox; `GLM_OUT=output_shallow` for the compare scripts):
 - Early bins match in magnitude (35-40 vs 26-28). MODIS is flat through Jul then rises late Aug; model rises steadily and exponentially (~12x). Positive rho comes from both ending high, not from matching shape.
 - Read: the dark deep column was the main reason chl fell. In the shallow column, light is no longer limiting, so the untuned LA 'green'-as-dino group grows without a loss term (no grazing, no zooplankton). DO is still SOD-dominated, with too little daytime production at the sensors.
 
-## 13. Repo notes
+## 13. Zooplankton (`aed_zooplankton`, `aed/aed_zoop_pars.nml`)
+
+Why: the shallow run had no loss term on dino (section 12). Source: LA example `aed.nml` (`&aed_zooplankton`, commented out there) + `aed_zoop_pars.nml`, unchanged except:
+
+| Item | LA | Salton | Reason |
+|---|---|---|---|
+| Group | zoo01 (1 group) | zoo01 | LA `the_zoops = 1` |
+| Prey | PHY_green 0.5, PHY_diatom 0.3, OGM_poc 0.2 | PHY_dino (was green), diatom, poc | our dino = LA green |
+| Smax_zoo | 35 | 90 | `fSalinity_Limitation` (libaed-water `aed_zoop_utils.F90`) multiplies respiration by ~11 at 72 g/kg with Smax 35. Salton zooplankton are halotolerant (PH) |
+| Other | Rgrz 1.1, Kgrz 41.7, theta_grz 1.08, Rresp 0.08, zoop_initial 2.9 | same | LA |
+
+- Runs clean (sandbox) both configs. New warning: `theta_growth for group 1 < 1.01` (LA zoo01 `theta_resp_zoo = 1`).
+- **Result: boom-bust.** Zoo 3 -> ~105 mmol C/m³ by week 2, eats dino and diatoms to ~0 within 2 weeks, then starves (back to min by ~week 8). Cyano (not prey) is the last group and fades by Aug.
+- Surface chl, 12 m / 2.5 m: 20 -> 0.2 / 4.6 (06-30) -> ~0 / 0.1 (08-26). Sonde 10-50. MODIS check not run (chl ~0).
+- DO bias: 12 m -0.98 to -6.17, 2.5 m -3.69 to -7.61 mg/L (~same as without zoo).
+- Read: LA zoo01 grazing at Salton temperatures (theta 1.08 at ~32 °C -> ~2.8/d) is far stronger than dino/diatom growth. Untuned freshwater grazer + untuned phyto = unstable predator-prey. Further progress needs calibration (grazing, phyto growth/loss), which the no-tuning rule excludes.
+
+## 14. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 14. Open VERIFY items
+## 15. Open VERIFY items
 
-Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity window for phyto groups.
+Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.

@@ -1,6 +1,6 @@
 !-------------------------------------------------------------------------------
 ! Salton Sea AED (GLM 3.3.5): sedflux + oxygen + carbon + nitrogen + phosphorus
-! + organic matter + phytoplankton (3 groups: diatom, dino, cyano).
+! + organic matter + phytoplankton (3 groups: diatom, dino, cyano) + zooplankton (1 group, LA zoo01).
 ! From glm-examples/LakeAlexandrina/aed/aed.nml; Salton values from
 ! salton_sea_aed_starter_params.md. Units: mmol/m3, fluxes mmol/m2/d.
 ! GLM zone 1 = deep basin (lowest), zone 2 = margins (see &sediment in glm3.nml).
@@ -12,7 +12,8 @@
             'aed_nitrogen',
             'aed_phosphorus',
             'aed_organic_matter',
-            'aed_phytoplankton'
+            'aed_phytoplankton',
+            'aed_zooplankton'
 /
 
 &aed_sedflux
@@ -211,4 +212,17 @@
    diag_level = 10
    min_rho =  900.0
    max_rho = 1200.0
+/
+
+&aed_zooplankton
+ !-- LA example block unchanged; pars: aed/aed_zoop_pars.nml (zoo01 grazes dino, diatom, POC)
+   num_zoops = 1
+   the_zoops = 1
+   dn_target_variable = 'OGM_don'
+   pn_target_variable = 'OGM_pon'
+   dp_target_variable = 'OGM_dop'
+   pp_target_variable = 'OGM_pop'
+   dc_target_variable = 'OGM_doc'
+   pc_target_variable = 'OGM_poc'
+   dbase='aed/aed_zoop_pars.nml'
 /
