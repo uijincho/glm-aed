@@ -21,6 +21,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
 | 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | 0634b96 | `glm3*.nml` |
 | 15 | Real hypsography (CDFW ds426) | ebd33cc | `scripts/make_hypsography.py`, `data/bathymetry/` |
+| 16 | Water balance: synthetic inflow 27 m³/s, 2.4 g/kg | WBCOMMIT | `scripts/make_inflow.py`, `bcs/inflow_synthetic.csv` |
 
 ## 1. Data trace
 
@@ -360,9 +361,37 @@ Results (sandbox):
 - 2.5 m: temperature RMSE 1.32-1.62. Salinity 74 -> 100 (water balance).
 - Sweep rerun (2.5 m): best still Rgrz 0.25, K 41.7, Rg 0.7; sonde lRMSE 0.23 -> 0.39 (chl 06-30 / 08-26 = 31 / 8); DO range 0.9 mg/L, bottom hypoxia 76 % (obs 43 %). Others similar.
 
-## 21. Repo notes
+## 21. Water balance: synthetic inflow (`scripts/make_inflow.py` -> `bcs/inflow_synthetic.csv`)
+
+Targets: level falls like `depth.nc` (2.495 -> 2.123 m, -0.373 m, 2024-05-18..09-03); salinity ~flat near 74 g/kg (RWQCB Apr -> Jul 2024: 78 -> 78 g/L mean; USGS05 78 -> 81, +4 %).
+
+| Item | Value | Source |
+|---|---|---|
+| Flow | constant **27 m³/s** | sized to the level target (25 -> -0.395 m, 30 -> -0.343 m, 27 -> -0.374 m). Gauged rivers 2012-16: New 560 + Alamo 800 + Whitewater 55 cfs = 40 m³/s (DWR SSMP Water Demand and Supply Study tech memo, 2017, Table 6); paper: inflows -22 % 2004-2024 (Arzeno-Soltero 2026 p. 2). 27 m³/s is plausible |
+| FLOW units | m³/s | checked: 25 x 86400 (m³/d) flooded the lake to the crest |
+| Salinity | **2.4 g/kg** (river-like) | flow-weighted: New 3.0, Alamo 2.1, Whitewater 0.9 ppt (same memo, Table 2). Sources: RWQCB watershed page https://www.waterboards.ca.gov/rwqcb7/water_issues/programs/salton_sea/watershed.html |
+| Temperature | daily mean air temperature (`met_salton.csv`) | PH |
+| OXY / N / P | 220 / lake initial (10.7, 9.5, 1.3) mmol/m³ | PH: neutral; river nutrient loads not modelled (lead) |
+| Geometry | strm_hf_angle 65, strmbd_drag 0.016 (LA); strmbd_slope 0.5 (PH) | LA example |
+
+Inflow salinity choice (12 m run, Q 27):
+
+| SALT_in | level change | salinity end | |
+|---|---|---|---|
+| none (no inflow) | -0.66 m | 80.4 | |
+| 74 (lake-like) | -0.37 m | 80.2 | adds salt |
+| **2.4 (river-like)** | **-0.37 m** | **77.0** | **chosen: closest to flat; +4 % matches USGS05 Apr -> Jul** |
+
+A falling level with no outflow must raise salinity (~4-5 % for -0.37 m on a 7.8 m mean depth). Exact flat is not reachable without a salt sink; river-like is the realistic, closest option.
+
+Results (sandbox):
+- 12 m: level -0.374 m (target -0.373). Salinity 74 -> 77.0. **Temperature improved**: bias -0.09 to -0.39 °C, RMSE 1.20-1.28 (was 1.26-1.34). DO bias -0.53 to -5.79 mg/L (slightly better).
+- 2.5 m: level -0.365 m; salinity 74 -> 86.6 (was 100). Remaining rise is a slab artifact: the same evaporation over a 2.5 m column with no exchange with the main lake.
+- Sweep rerun (2.5 m): best still Rgrz 0.25, K 41.7, Rg 0.7: sonde lRMSE 0.36 (M1 sites 0.36), chl 06-30 / 08-26 = 28 / 9; DO range 0.8 mg/L, bottom hypoxia 78 %. No-grazing runs now peak ~275 (was ~430). MODIS rho: needs Oscar.
+
+## 22. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 22. Open VERIFY items
+## 23. Open VERIFY items
 
-obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level (and its datum vs NGVD29); basin width; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level (and its datum vs NGVD29); basin width; inflow temperature, DO and nutrient loads; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.

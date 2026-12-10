@@ -93,7 +93,17 @@
    cd = 0.0013
 /
 &inflow
-   num_inflows = 0
+   num_inflows    = 1
+   names_of_strms = 'rivers'      ! synthetic: New + Alamo + Whitewater lumped (scripts/make_inflow.py)
+   subm_flag      = .false.
+   strm_hf_angle  = 65.0          ! LA example
+   strmbd_slope   = 0.5           ! PH (shallow delta)
+   strmbd_drag    = 0.0160        ! LA example
+   inflow_factor  = 1.0
+   inflow_fl      = 'bcs/inflow_synthetic.csv'
+   inflow_varnum  = 7
+   inflow_vars    = 'FLOW','TEMP','SALT','OXY_oxy','NIT_amm','NIT_nit','PHS_frp'
+   coef_inf_entrain = 0.
 /
 &outflow
    num_outlet = 0
