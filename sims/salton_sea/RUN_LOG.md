@@ -387,7 +387,18 @@ A falling level with no outflow must raise salinity (~4-5 % for -0.37 m on a 7.8
 Results (sandbox):
 - 12 m: level -0.374 m (target -0.373). Salinity 74 -> 77.0. **Temperature improved**: bias -0.09 to -0.39 °C, RMSE 1.20-1.28 (was 1.26-1.34). DO bias -0.53 to -5.79 mg/L (slightly better).
 - 2.5 m: level -0.365 m; salinity 74 -> 86.6 (was 100). Remaining rise is a slab artifact: the same evaporation over a 2.5 m column with no exchange with the main lake.
-- Sweep rerun (2.5 m): best still Rgrz 0.25, K 41.7, Rg 0.7: sonde lRMSE 0.36 (M1 sites 0.36), chl 06-30 / 08-26 = 28 / 9; DO range 0.8 mg/L, bottom hypoxia 78 %. No-grazing runs now peak ~275 (was ~430). MODIS rho: needs Oscar.
+- Sweep rerun (2.5 m): best still Rgrz 0.25, K 41.7, Rg 0.7: sonde lRMSE 0.36 (M1 sites 0.36), chl 06-30 / 08-26 = 28 / 9; DO range 0.8 mg/L, bottom hypoxia 78 %. No-grazing runs now peak ~275 (was ~430).
+- Oscar sweep (19d3ade), MODIS rho lake / M1 window:
+
+| Run | sonde lRMSE | chl 06-30 / 08-26 | lake rho | M1 rho |
+|---|---|---|---|---|
+| Rgrz 0.25, K 41.7, Rg 0.7 (best sonde) | 0.36 | 28 / 9 | -0.56 | -0.18 |
+| weak/no grazing, Rg 0.7 | 0.87-0.90 | 34-37 / 200-219 | +0.47 | -0.06 |
+| Rgrz 0.5-1.1, Rg 2.1 (collapse) | 1.47-1.76 | 2-4 / 0.2-0.5 | +0.08 | +0.75 |
+| Rgrz 0.25, K 150, Rg 1.4 | 1.06 | 336 / 257 | -0.56 | -0.67 |
+
+- Read: still no run fits both. The best sonde fit blooms in July and declines; MODIS rises late Aug. The +0.75 M1 rho comes from runs whose chl is ~0 (ranks of noise-level values), so it is not meaningful. Grazing x growth can't produce a late-summer rise: the sweep has done what it can.
+- Water balance did not change the picture (lake rho -0.65 -> -0.56 for the best run).
 
 ## 22. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
