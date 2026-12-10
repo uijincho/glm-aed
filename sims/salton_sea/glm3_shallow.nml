@@ -45,10 +45,10 @@
    longitude  = -115.8
    crest_elev = -71.9
    bsn_len    = 50000        ! PLACEHOLDER: verify for 2024 shoreline
-   bsn_wid    = 20000
-   bsn_vals   = 4
-   H = -74.7, -73.5, -72.7, -71.9     ! 2.5 m slab: top of the synthetic table (mooring water depth, depth.nc)
-   A = 1235035353, 1281241224, 1312463665, 1344000000   ! from the synthetic table (m2), PH
+   bsn_wid    = 17000        ! area at -72.2 m (859 km2) / bsn_len; VERIFY
+   bsn_vals   = 10
+   H = -74.676,-74.371,-74.066,-73.762,-73.457,-73.152,-72.847,-72.542,-72.238,-71.933   ! 2.5 m slab: ds426 levels -245..-236 ft
+   A = 743246883,759794176,776752999,791603025,805399340,819003302,831376069,843774277,857146419,868640152   ! ds426 areas (m2)
 /
 &time
    timefmt  = 2
@@ -64,7 +64,7 @@
    csv_lake_fname = 'lake'
 /
 &init_profiles
-   lake_depth  = 2.5         ! mooring water depth 2024-05-18 (depth.nc 2.50 m); surface -72.2
+   lake_depth  = 2.5         ! mooring water depth 2024-05-18 (depth.nc 2.50 m); surface -72.176
    num_depths  = 5
    the_depths  = 0.5, 1.25, 1.75, 2.25, 2.5
    the_temps   = 26.4, 25.9, 25.6, 25.4, 25.4   ! miniDOT 2024-05-18 daily mean; below 2.25 m PLACEHOLDER

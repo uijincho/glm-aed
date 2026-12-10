@@ -20,6 +20,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 12 | M1 site matchups | 3970976 | `compare_chl.py`, `sweep.py` |
 | 13 | Salinity 72 -> 74 g/kg from TDS | f04cd5b | `glm3*.nml` |
 | 14 | RWQCB 2024: TDS confirms 74; N/P init from RWQCB | 0634b96 | `glm3*.nml` |
+| 15 | Real hypsography (CDFW ds426) | HYCOMMIT | `scripts/make_hypsography.py`, `data/bathymetry/` |
 
 ## 1. Data trace
 
@@ -32,7 +33,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | Nutrients | laptop | `community_science_data_AIK - nutrients and probe.csv`: `nitrate`, `ammonia`, `phosphate` (units not stated) | N/P initial values |
 | Chl, sonde | laptop | `merged_ysi_h2s.xlsx - merged.csv`: `Chlorophyll (µg/L)` (EXO factory conversion), `depth (m)` | chl magnitude check |
 | Chl, satellite | Oscar | `/oscar/data/deeps/private/mfreilic/aglopez/Datasets/AQUA_CHL_2_CROPPED/*.nc`: `chlor_a` | chl timing check |
-| Hypsography | repo | original `glm3.nml` (2f9081b), synthetic | morphometry (PH) |
+| Hypsography | laptop | `ds426.zip` (CDFW 2007 1-ft contours, NGVD29) -> `data/bathymetry/salton_hypsography_ds426.csv` | morphometry (was synthetic, 2f9081b) |
 | AED template | repo | `glm-examples/LakeAlexandrina/aed/aed.nml`, `aed_phyto_pars.csv` | all AED blocks |
 
 ## 2. Examples and sources followed
@@ -339,9 +340,29 @@ Pages: site table p. 1, nutrients p. 3 ("-2-"), TDS p. 3 ("-3-") in both files. 
 - Unit check on the community csv: its NO3 (0.41) and PO4 (0.12) are ~3x RWQCB, close to the 4.4x / 3.1x ion-vs-element factors. Suggests the community values are mg NO3/L and mg PO4/L (VERIFY), so the earlier conversion overstated them.
 - Effect (sandbox sweep rerun, 2.5 m): best run unchanged (Rgrz 0.25, K 41.7, Rg 0.7); sonde lRMSE 0.26 -> 0.23, M1 sites 0.25; chl 06-30 / 08-26 = 31 / 15. Others within a few %. Not nutrient-limited.
 
-## 20. Repo notes
+## 20. Real hypsography (CDFW ds426)
+
+- Source: CDFW 2007, "Bathymetric Contours (1 foot) - Salton Sea [ds426]", BIOS (CH2M TIN `xysalt02_tin`), NGVD29 ft, NAD83 Teale Albers. Cited in Arzeno-Soltero et al. 2026 Fig. 1. File: laptop `ss_h2s_chl_exploration/ds426.zip` (shapefile, 735 polylines, -278 to -221 ft).
+- Method: `scripts/make_hypsography.py <ds426.shp>`: area per 1-ft contour = union of its closed rings (shapely polygonize). Islands counted as water. Output `data/bathymetry/salton_hypsography_ds426.csv` (58 levels, area monotonic).
+- Check: at -72.2 m: 859 km², 6.7 km³, mean depth 7.8 m, max depth 12.5 m. Context doc estimate 800-900 km² (2024); paper 650 km², max ~11 m (2025-26, lower level). Synthetic table had ~1,330 km² at the same level.
+
+| Item | Before | Now |
+|---|---|---|
+| H / A (`glm3.nml`) | synthetic, 16 levels, -83.9 to -71.9 | ds426, 58 levels, -84.734 to -67.361 m |
+| crest_elev | -71.9 | -67.361 (top contour; no outflow) |
+| lake_depth | 11.7 | 12.53 (surface -72.2 m VERIFY; datum of -72.2 vs NGVD29 VERIFY) |
+| bsn_wid | 20,000 | 17,000 (859 km² / 50 km; VERIFY) |
+| zone_heights | 6, 13 | 6, 18 (top must reach crest depth 17.4 m; GLM warning) |
+| `glm3_shallow.nml` slab | synthetic areas | ds426 levels -245 to -236 ft (743-869 km²) |
+
+Results (sandbox):
+- 12 m: temperature RMSE 1.26-1.34 °C (was 1.29-1.37), bias -0.39 to -0.66. DO bias -0.96 to -6.16 (~unchanged). Level 12.53 -> 11.87 m (-0.66 m, ~6 mm/d; mooring -0.38 m). Salinity 74 -> 80.4.
+- 2.5 m: temperature RMSE 1.32-1.62. Salinity 74 -> 100 (water balance).
+- Sweep rerun (2.5 m): best still Rgrz 0.25, K 41.7, Rg 0.7; sonde lRMSE 0.23 -> 0.39 (chl 06-30 / 08-26 = 31 / 8); DO range 0.9 mg/L, bottom hypoxia 76 % (obs 43 %). Others similar.
+
+## 21. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 21. Open VERIFY items
+## 22. Open VERIFY items
 
-obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level (and its datum vs NGVD29); basin width; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
