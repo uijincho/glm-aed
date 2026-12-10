@@ -30,6 +30,7 @@ import xarray as xr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
 
 ROOT = Path(__file__).resolve().parents[1]
 SIM = ROOT / "sims/salton_sea"
@@ -42,7 +43,7 @@ GLM_OUT = os.environ.get("GLM_OUT", "output")
 tag = var if OBS_FACTOR == 1.0 else f"{var}_obsx{OBS_FACTOR:g}"
 if GLM_OUT != "output":
     tag += GLM_OUT.replace("output", "")
-obs_var, label, scale = {"temp": ("temp", "Temperature (C)", 1.0),
+obs_var, label, scale = {"temp": ("temp", "Temperature (\u00b0C)", 1.0),
                          "OXY_oxy": ("O2", "DO (mg/L)", O2_MMOL_TO_MGL)}[var]
 
 # ---- observations: hourly means, PST
@@ -95,21 +96,27 @@ print(met.to_string(index=False))
 
 # ---- plot: one panel per sensor (top first) + top-minus-bottom difference
 order = sorted(hab, reverse=True)
-fig, ax = plt.subplots(len(order) + 1, 1, figsize=(12, 2.3 * (len(order) + 1)), sharex=True)
+NAME = {"temp": "Temperature", "OXY_oxy": "DO"}[var]
+COL = " (2.5 m column)" if GLM_OUT == "output_shallow" else (" (12 m column)" if GLM_OUT == "output" else f" ({GLM_OUT})")
+fig, ax = plt.subplots(len(order) + 1, 1, figsize=(10, 1.9 * (len(order) + 1)), sharex=True)
 for a, h in zip(ax, order):
-    a.plot(obs.index, obs[h], lw=0.8, label="miniDOT")
-    a.plot(model.index, model[h], lw=0.8, label="GLM")
+    a.plot(obs.index, obs[h], lw=0.8, color="k", label="Observed (miniDOT)")
+    a.plot(model.index, model[h], lw=0.8, color="tab:red", label="Model (GLM-AED)")
     r = met.set_index("height_above_bottom_m").loc[h]
-    a.set_title(f"{h} m above bottom (~{r.depth_below_surface_day1_m} m below surface on day 1): "
-                f"bias {r.bias:+.2f}, RMSE {r.rmse:.2f}", fontsize=9, loc="left")
+    a.set_title(f"{h} m above bottom", fontsize=9, loc="left")
+    a.set_title(f"bias {r.bias:+.2f}, RMSE {r.rmse:.2f}", fontsize=8, loc="right")
     a.set_ylabel(label, fontsize=8)
-ax[0].legend(fontsize=8, loc="upper left")
 top, bot = order[0], order[-1]
-ax[-1].plot(obs.index, obs[top] - obs[bot], lw=0.8, label="miniDOT")
-ax[-1].plot(model.index, model[top] - model[bot], lw=0.8, label="GLM")
-ax[-1].axhline(0, c="k", lw=0.5)
-ax[-1].set_title(f"top ({top} m) minus bottom ({bot} m) sensor", fontsize=9, loc="left")
-ax[-1].set_xlabel("PST")
-plt.tight_layout()
-fig.savefig(out / f"fig_{tag}_compare.png", dpi=110)
+ax[-1].plot(obs.index, obs[top] - obs[bot], lw=0.8, color="k")
+ax[-1].plot(model.index, model[top] - model[bot], lw=0.8, color="tab:red")
+ax[-1].axhline(0, c="grey", lw=0.5)
+ax[-1].set_title("Top minus bottom sensor", fontsize=9, loc="left")
+ax[-1].set_ylabel("\u0394 " + label, fontsize=8)
+ax[-1].set_xlabel("2024 (PST)")
+ax[-1].xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+h_, l_ = ax[0].get_legend_handles_labels()
+fig.legend(h_, l_, loc="upper right", ncol=2, fontsize=8, frameon=False)
+fig.suptitle(f"{NAME}: model vs miniDOT{COL}", x=0.01, ha="left", fontsize=11)
+plt.tight_layout(rect=(0, 0, 1, 0.97))
+fig.savefig(out / f"fig_{tag}_compare.png", dpi=150)
 print("wrote", out / f"fig_{tag}_compare.png")

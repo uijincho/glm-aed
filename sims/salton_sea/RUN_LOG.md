@@ -423,6 +423,13 @@ Main gaps: (1) chl timing: no run reproduces MODIS's late-Aug rise; (2) DO daily
 
 Paused (proposed, not started): river nutrient loads in the inflow (New/Alamo, RWQCB/USGS data); then DO (SOD, light, bioshade).
 
+## 22b. Figures regenerated (2026-12-10)
+- `aed_zoop_pars.nml`: zoo01 `Rgrz_zoo` 1.1 -> 0.25 /d (best sonde score, sec. 14/21 sweep). Applies to both columns.
+- `compare.py`, `compare_chl.py`: short titles ("Temperature: model vs miniDOT (12 m column)"), units on axes, one legend; bias/RMSE moved to panel right.
+- Sandbox results, grazing 0.25: 12 m temp bias -0.09 to -0.39, RMSE 1.20-1.28; DO bias -0.65 to -5.88. 2.5 m temp RMSE 1.27-1.73; DO bias -1.8 to -6.2.
+- Surface chl: 12 m column declines 20 -> 1.3 ug/L (sweep was tuned on 2.5 m column only); 2.5 m column 20 -> 38 (mid-Jul) -> 9.5.
+- Chl figs here lack MODIS (data on Oscar only).
+
 ## 23. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 - Model output (`output*/`) and sweep runs (`sweep/`) are gitignored.

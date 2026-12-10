@@ -25,6 +25,8 @@ import xarray as xr
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+import matplotlib.ticker as mticker
 
 ROOT = Path(__file__).resolve().parents[1]
 SIM = ROOT / "sims/salton_sea"
@@ -119,20 +121,26 @@ print(pd.DataFrame(out).to_string(index=False))
 
 # ---- plot (log y)
 fig, ax = plt.subplots(figsize=(10, 4.5))
-ax.plot(daily.index, daily.values, color="tab:green", lw=1.5, label="GLM-AED surface, daily mean")
-ax.plot(noon.index, noon.values, color="tab:green", lw=0.8, ls=":", label="GLM-AED surface, 13:00")
+ax.plot(daily.index, daily.values, color="tab:green", lw=1.5, label="Model, daily mean")
+ax.plot(noon.index, noon.values, color="tab:green", lw=0.8, ls=":", label="Model, 13:00")
 if modis is not None and len(modis):
     ax.plot(modis.index, modis["modis"], "o-", color="tab:blue",
-            label=f"MODIS chlor_a, 8-day lake median (>= {MIN_PX} px/day)")
+            label="MODIS 8-day, lake")
     ax.plot(modis.index, modis["modis_m1"], "s--", color="tab:purple",
-            label=f"MODIS chlor_a, 8-day M1 window (+-{M1_WIN} deg)")
-ax.scatter(SONDE.date[SONDE.near_m1], SONDE.chl[SONDE.near_m1], marker="x", color="k", zorder=3, label="EXO sonde, north shore near M1")
-ax.scatter(SONDE.date[~SONDE.near_m1], SONDE.chl[~SONDE.near_m1], marker="+", color="grey", zorder=3, label="EXO sonde, south basin")
+            label="MODIS 8-day, M1")
+ax.scatter(SONDE.date[SONDE.near_m1], SONDE.chl[SONDE.near_m1], marker="x", color="k", zorder=3, label="Sonde, near M1")
+ax.scatter(SONDE.date[~SONDE.near_m1], SONDE.chl[~SONDE.near_m1], marker="+", color="grey", zorder=3, label="Sonde, south basin")
 ax.set_yscale("log")
-ax.set_ylabel("Chl-a (ug/L, mg/m3)")
+ax.set_ylabel("Chl-a (\u00b5g/L)")
+ax.set_xlabel("2024")
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
+ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:g}"))
+ax.yaxis.set_minor_formatter(mticker.NullFormatter())
+ax.set_yticks([1, 2, 5, 10, 20, 50, 100])
 ax.set_xlim(*WIN)
-ax.set_title(f"Surface chlorophyll ({GLM_OUT}): GLM-AED vs MODIS and sonde (timing check, not calibration)")
-ax.legend(fontsize=8, loc="lower left")
+COL = "2.5 m column" if GLM_OUT == "output_shallow" else ("12 m column" if GLM_OUT == "output" else GLM_OUT)
+ax.set_title(f"Surface chl: model vs MODIS and sonde ({COL})", loc="left")
+ax.legend(fontsize=8, loc="lower left", frameon=False, ncol=3)
 fig.tight_layout()
 FIG.mkdir(exist_ok=True)
 fig.savefig(FIG / f"fig_chl_compare{SFX}.png", dpi=150)
