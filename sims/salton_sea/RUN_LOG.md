@@ -149,6 +149,9 @@ DO (`compare.py OXY_oxy`):
 - Level: falls ~5.7 vs ~3.5 mm/d (no inflows).
 - Top suspects: (1) 12 m dark basin column vs 2.5 m near-shore site; (2) Kw / light; (3) LA freshwater phyto rates, dino PH; (4) wind_factor; then bathymetry, carbonate chemistry.
 
-## 11. Open VERIFY items
+## 11. Repo notes
+- Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
+
+## 12. Open VERIFY items
 
 Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity window for phyto groups.
