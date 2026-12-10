@@ -17,6 +17,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
 | 11 | Grazing/growth sweep | da679ad | `scripts/sweep.py` |
+| 12 | M1 site matchups | M1COMMIT | `compare_chl.py`, `sweep.py` |
 
 ## 1. Data trace
 
@@ -265,9 +266,23 @@ Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO r
 - Read: no run fits both magnitude (sonde) and timing (MODIS). MODIS is flat through Jul and rises late Aug; the model either grows steadily (runaway, right direction) or blooms and is grazed down (right size, wrong timing). The late-Aug rise isn't reproduced by any grazing/growth pair. Positive rho here only means "ends high".
 - Sweep run on a column whose salinity climbs 72 -> 96 g/kg and concentrates everything ~25 % (no inflow). Fix that before reading more into rates.
 
-## 15. Repo notes
+## 15. Sites (site map from Jin, 2026-12-10; coordinates read off the map, VERIFY)
+
+| Site | Lat, Lon | Setting |
+|---|---|---|
+| M1 | 33.408, -116.033 | west/NW shore, on the 2.5 m shallow-margin contour. **= our mooring** (2.5 m water, matches Dryad M1 files) |
+| M2 | 33.426, -115.945 | offshore, deeper north basin |
+| MET | 33.479, -116.052 | north shore |
+| JPL | 33.228, -115.830 | SW, platform |
+
+- Matchups now use M1 (`compare_chl.py`, `sweep.py`): sonde score also on north-shore sites near M1 (aqs, ss1-3, ~7-8 km N); south-basin nasa sites (~25 km) reported separately. MODIS: M1 window = pixels within +-0.06 deg (~3x3 at 4 km, >= 2 valid px/day) alongside the lake median. Lake-wide scores kept.
+- M1 window not yet run on Oscar. Near-shore pixels may be flagged often (adjacency), so expect fewer bins.
+- Lead: the map shows real bathymetry contours (-68 to -84 m). Its source paper/dataset may hold a hypsography to replace the synthetic table. Find the citation.
+- Water balance (synthetic inflow to track `depth.nc`): on hold until Jin says go.
+
+## 16. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 16. Open VERIFY items
+## 17. Open VERIFY items
 
-Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
+M1/M2 coordinates; nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
