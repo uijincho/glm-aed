@@ -121,11 +121,12 @@ Modules: sedflux (Constant2D), oxygen, carbon, nitrogen, phosphorus, organic_mat
 - MODIS (`scripts/modis_chl_check.py`, Oscar): Aqua L3m DAY `chlor_a`, 4 km, 88 px. 104/109 days have files, **44 have any valid pixel**, 34 have 10+; none in May. Monthly median 23-30 (Jun/Jul) -> 33-48 (late Aug/Sep). Sonde matchups: same order of magnitude; aqs close (47 vs 50), south basin MODIS 2-5x higher. Source: `modis_chl_assessment.md`.
 - Use: 8-day lake medians (days with 5+ px), log10, timing and direction only (Spearman). No bias/RMSE against MODIS. Sonde = order-of-magnitude check.
 
-## 9. Results with phytoplankton (sandbox run; Oscar pending)
+## 9. Results with phytoplankton (sandbox + Oscar)
 
 - Completes, no NaNs, fSal = 1.
 - Surface chl 20 -> ~6 (median) -> 3 µg/L. Sonde: 33-51 vs model 6 (06-30); 10-50 vs 3.4 (08-26/27). Model 3-15x low.
 - Diatoms and cyano drop to p0 by ~day 40; dino persists (low R_resp, slow settling). Surface fN 0.8, fP 0.9: losses are dark-column respiration + settling, not nutrients. Cyano hits T_max 35 °C on hottest days.
+- Oscar (8a7de25): sonde matchups identical to sandbox. **MODIS 8-day Spearman rho = -0.52 (n=10 bins)**: MODIS rises Jun -> Sep, model falls. Timing wrong in direction, not just magnitude.
 - N/P init swap (starter -> data): chl change < 0.1 µg/L.
 - End vs Aug 2024 samples: NO3 0.12 vs 0.029 mg N/L; PO4 0.20 vs 0.14 mg P/L.
 - pH 7.0-7.6 (not 8.2).
@@ -145,7 +146,7 @@ DO (`compare.py OXY_oxy`):
 
 - Temperature: close (cold ~0.6 °C, RMSE ~1.3).
 - DO: far. Daily cycle now present but ~20x too small; bottom hypoxia missed.
-- Chl: 3-15x low and declining; MODIS timing check pending on Oscar.
+- Chl: 3-15x low and declining; MODIS timing anti-correlated (rho -0.52).
 - Level: falls ~5.7 vs ~3.5 mm/d (no inflows).
 - Top suspects: (1) 12 m dark basin column vs 2.5 m near-shore site; (2) Kw / light; (3) LA freshwater phyto rates, dino PH; (4) wind_factor; then bathymetry, carbonate chemistry.
 
