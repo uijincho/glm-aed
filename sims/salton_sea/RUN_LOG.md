@@ -127,6 +127,22 @@ Modules: sedflux (Constant2D), oxygen, carbon, nitrogen, phosphorus, organic_mat
 - Surface chl 20 -> ~6 (median) -> 3 µg/L. Sonde: 33-51 vs model 6 (06-30); 10-50 vs 3.4 (08-26/27). Model 3-15x low.
 - Diatoms and cyano drop to p0 by ~day 40; dino persists (low R_resp, slow settling). Surface fN 0.8, fP 0.9: losses are dark-column respiration + settling, not nutrients. Cyano hits T_max 35 °C on hottest days.
 - Oscar (8a7de25): sonde matchups identical to sandbox. **MODIS 8-day Spearman rho = -0.52 (n=10 bins)**: MODIS rises Jun -> Sep, model falls. Timing wrong in direction, not just magnitude.
+
+MODIS vs model, 8-day bins (Oscar; MODIS = lake median chlor_a mg/m³, model = surface PHY_tchla at 13:00 µg/L):
+
+| bin centre | MODIS | days | model |
+|---|---|---|---|
+| 06-23 | 27.9 | 4 | 6.6 |
+| 07-01 | 25.9 | 5 | 6.3 |
+| 07-09 | 21.4 | 2 | 6.3 |
+| 07-17 | 34.3 | 3 | 6.2 |
+| 07-25 | 22.2 | 5 | 5.8 |
+| 08-02 | 22.3 | 5 | 4.5 |
+| 08-10 | 32.5 | 3 | 4.1 |
+| 08-18 | 24.7 | 5 | 3.9 |
+| 08-26 | 39.4 | 5 | 3.5 |
+| 09-03 | 60.9 | 3 | 3.3 |
+
 - N/P init swap (starter -> data): chl change < 0.1 µg/L.
 - End vs Aug 2024 samples: NO3 0.12 vs 0.029 mg N/L; PO4 0.20 vs 0.14 mg P/L.
 - pH 7.0-7.6 (not 8.2).
@@ -140,6 +156,7 @@ DO (`compare.py OXY_oxy`):
 | 0.75 | -1.82 | 5.22 |
 | 0.25 | -1.14 | 4.98 |
 
+- Oscar output identical. vs no-phyto run (section 6 of ca0f6e5): model mean DO fell 4.1-4.2 -> 3.3-3.6 mg/L, bias worse at every sensor. Phyto respiration and decay in the dark column consume more O2 than surface production adds.
 - Surface daily DO range: model 0.8 mg/L vs obs ~15. Hours < 2 mg/L at bottom sensor: obs 43 %.
 
 ## 10. How far off are we?
