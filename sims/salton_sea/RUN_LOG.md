@@ -70,15 +70,15 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 
 | Item | Value | Source |
 |---|---|---|
-| Hypsography | synthetic, H -83.9 to -71.9, ~1,330 km² (real ~850) | original glm3.nml; PH |
-| Start level | -72.2 m, `lake_depth = 11.7` | VERIFY |
-| bsn_len / wid | 50,000 / 20,000 m | context doc; VERIFY |
+| Hypsography | synthetic, H -83.9 to -71.9, ~1,330 km² -> **replaced, section 20** (CDFW ds426) | original glm3.nml; PH |
+| Start level | -72.2 m, `lake_depth = 11.7` -> 12.53 with ds426 (section 20) | VERIFY |
+| bsn_len / wid | 50,000 / 20,000 m -> wid 17,000 (section 20) | context doc; VERIFY |
 | Init temp | 26.4, 25.9, 25.6, 25.4 at 0.5-2.25 m; 25.4 below | miniDOT 2024-05-18 daily mean; deep PH |
-| Salinity | 72 g/kg | RWQCB TDS |
+| Salinity | 72 g/kg -> **74** (sections 16, 19) | RWQCB TDS |
 | Kw | 1.0 /m | PH (Secchi ~1-1.5 m) |
 | Mixing, ce/ch/cd | LA values | LA example |
-| Sediment | 2 zones (6, 13 m above bottom); mean 24/26 °C, amp 6/8, peak doy 230 | context doc |
-| Inflows / outflows | none | level falls too fast |
+| Sediment | 2 zones (6, 13 -> 18 m above bottom, section 20); mean 24/26 °C, amp 6/8, peak doy 230 | context doc |
+| Inflows / outflows | none -> synthetic inflow 27 m³/s (section 21) | |
 
 - miniDOT `depth` = height above bottom (0.25-2.0 m), UTC. Mooring sits in ~2.5 m water (`depth.nc`: 2.50 -> 2.12 m): near shore, not the basin.
 
@@ -116,7 +116,7 @@ Modules: sedflux (Constant2D), oxygen, carbon, nitrogen, phosphorus, organic_mat
 | OM rates | hydrol 0.01, Rdom 0.02, f_an 0.6, w_pom -0.03 | starter params |
 | Nitrification / denit | Rnitrif 0.05; Rdenit 0.5, Kdenit 10 | starter params |
 | PO4 adsorption | off | no suspended-solids module |
-| NH4 / NO3 / PO4 init | 62.1 / 29.2 / 3.88 mmol/m³ (0.87 / 0.409 / 0.12 mg/L), uniform | laptop nutrients csv, June 2022-23 sea-site medians (n 8 / 8 / 3); no spring 2024 samples. Units VERIFY: assumed mg N, mg P; if ion form, /1.2, /4.4, /3.1 |
+| NH4 / NO3 / PO4 init | **now 10.7 / 9.5 / 1.3 from RWQCB Apr 2024 (section 19)**. Was: 62.1 / 29.2 / 3.88 mmol/m³ (0.87 / 0.409 / 0.12 mg/L), uniform | laptop nutrients csv, June 2022-23 sea-site medians (n 8 / 8 / 3); no spring 2024 samples. Units VERIFY: assumed mg N, mg P; if ion form, /1.2, /4.4, /3.1 |
 | Phyto groups | diatom = LA diatom; **dino = LA 'green' renamed (PH)**; cyano = LA cyano | LA pars; no dino in LA/FCR/Woods |
 | Phyto rates | LA values, not tuned | LA pars |
 | Salinity | LA `salTol = 0` (ignored) -> `-3`, S_opt 30, S_maxsp 90, S_bep 0.1 -> fSal = 1 at 72-77 | `phyto_salinity` model 3; window PH |
@@ -167,7 +167,7 @@ DO (`compare.py OXY_oxy`):
 - Oscar output identical. vs no-phyto run (section 6 of ca0f6e5): model mean DO fell 4.1-4.2 -> 3.3-3.6 mg/L, bias worse at every sensor. Phyto respiration and decay in the dark column consume more O2 than surface production adds.
 - Surface daily DO range: model 0.8 mg/L vs obs ~15. Hours < 2 mg/L at bottom sensor: obs 43 %.
 
-## 10. How far off are we?
+## 10. How far off were we? (after phytoplankton, before sections 12-21; current state in section 22)
 
 - Temperature: close (cold ~0.6 °C, RMSE ~1.3).
 - DO: far. Daily cycle now present but ~20x too small; bottom hypoxia missed.
@@ -400,9 +400,34 @@ Results (sandbox):
 - Read: still no run fits both. The best sonde fit blooms in July and declines; MODIS rises late Aug. The +0.75 M1 rho comes from runs whose chl is ~0 (ranks of noise-level values), so it is not meaningful. Grazing x growth can't produce a late-summer rise: the sweep has done what it can.
 - Water balance did not change the picture (lake rho -0.65 -> -0.56 for the best run).
 
-## 22. Repo notes
-- Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
+## 22. Current state (pause point, 2026-12-10)
 
-## 23. Open VERIFY items
+Configs (both: GLM 3.3.5, AED with sedflux, oxygen, carbon, N, P, OM, 3 phyto, 1 zoo; real hypsography; salinity 74 g/kg; synthetic inflow 27 m³/s at 2.4 g/kg; N/P init from RWQCB Apr 2024):
+- `glm3.nml`: full 12.5 m basin column.
+- `glm3_shallow.nml`: 2.5 m column at the M1 mooring depth.
+- Committed zoo grazing = LA (Rgrz 1.1). The best sweep value (0.25) is set only by `sweep.py`, not in the pars file.
+
+How far off (sandbox, 12 m / 2.5 m):
+
+| Variable | 12 m | 2.5 m | Obs |
+|---|---|---|---|
+| Temperature bias / RMSE | -0.09 to -0.39 / 1.20-1.28 °C | -0.02 to -0.74 / 1.27-1.73 | miniDOT |
+| DO bias (4 sensors) | -0.5 to -5.8 mg/L | -2.0 to -6.4 | miniDOT |
+| Level change | -0.374 m | -0.365 | -0.373 (`depth.nc`) |
+| Salinity end | 77.0 | 86.6 (slab artifact) | ~flat 78 g/L (~74 g/kg) |
+| Chl, committed (LA grazing) | ~0 after June | ~0 after June | sonde 10-51; MODIS 21-61 |
+| Chl, best sweep (Rgrz 0.25) | | 28 (06-30) / 9 (08-26); lake rho -0.56, M1 rho -0.18 | |
+| DO daily range, top sensor | <1 | 0.8 (best sweep) | ~15 mg/L |
+
+Main gaps: (1) chl timing: no run reproduces MODIS's late-Aug rise; (2) DO daily swing ~20x too small in every run; (3) bottom hypoxia over-predicted in 2.5 m runs (76-94 % vs 43 %).
+
+Paused (proposed, not started): river nutrient loads in the inflow (New/Alamo, RWQCB/USGS data); then DO (SOD, light, bioshade).
+
+## 23. Repo notes
+- Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
+- Model output (`output*/`) and sweep runs (`sweep/`) are gitignored.
+- Commit-by-commit list: project file `salton-baseline/CHANGELOG.md`.
+
+## 24. Open VERIFY items
 
 obs DO processing (Winkler +1.2 mg/L); M1/M2 coordinates; g/L -> g/kg density; community-csv nutrient units (ion form?); GLM met time-stamp convention; station lat/lon; start level (and its datum vs NGVD29); basin width; inflow temperature, DO and nutrient loads; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.
