@@ -16,6 +16,7 @@ Running record. VERIFY = to check. PH = placeholder. Paths: repo = `uijincho/glm
 | 8 | Phytoplankton (3 groups) + N + P; chl comparison | f0d72f9 | `aed/aed_phyto_pars.csv`, `scripts/compare_chl.py`, `figures/fig_chl_compare.png` |
 | 9 | MODIS product check; 2.5 m column test | 3b6d41e | `glm3_shallow.nml` |
 | 10 | Zooplankton (LA zoo01) | 7669ab2 | `aed/aed_zoop_pars.nml` |
+| 11 | Grazing/growth sweep | SWEEPCOMMIT | `scripts/sweep.py` |
 
 ## 1. Data trace
 
@@ -228,9 +229,34 @@ Why: the shallow run had no loss term on dino (section 12). Source: LA example `
 - DO bias: 12 m -0.98 to -6.17, 2.5 m -3.69 to -7.61 mg/L (~same as without zoo).
 - Read: LA zoo01 grazing at Salton temperatures (theta 1.08 at ~32 °C -> ~2.8/d) is far stronger than dino/diatom growth. Untuned freshwater grazer + untuned phyto = unstable predator-prey. Further progress needs calibration (grazing, phyto growth/loss), which the no-tuning rule excludes.
 
-## 14. Repo notes
+## 14. Grazing/growth sweep (`scripts/sweep.py`; Jin chose this over the no-tuning rule)
+
+Config: `glm3_shallow.nml` (2.5 m) + zoo. 25 runs, results `figures/sweep_results.csv` (not tracked; copy in project files). Sandbox, no MODIS.
+
+| Swept | Values | LA value |
+|---|---|---|
+| zoo01 Rgrz_zoo (/d) | 0, 0.1, 0.25, 0.5, 1.1 | 1.1 |
+| zoo01 Kgrz_zoo (mmol C/m³) | 41.7, 150 | 41.7 |
+| dino R_growth (/d) | 0.7, 1.4, 2.1 | 0.7 |
+
+Scores: sonde log10 RMSE (11 values); DO RMSE (4 sensors); top-sensor daily DO range (obs ~15); bottom < 2 mg/L (obs 43 %); MODIS rho on Oscar.
+
+| Run | sonde lRMSE | chl 06-30 / 08-26 | chl max | DO RMSE | DO range | hyp % |
+|---|---|---|---|---|---|---|
+| **Rgrz 0.25, K 41.7, Rg 0.7** | **0.26** | 31 / 13 | 45 | 7.1 | 1.2 | 94 |
+| Rgrz 0.25, K 150, Rg 0.7 | 0.99 | 37 / 276 | 395 | 6.9 | 1.4 | 89 |
+| no grazing, Rg 0.7 | 1.02 | 40 / 302 | 432 | 6.9 | 1.5 | 88 |
+| Rgrz 1.1 (LA), any | 1.6-1.9 | 4.5 / 0.1-0.4 | 21-29 | 7.1-7.2 | 1.1 | 93-94 |
+| Rg 1.4-2.1, weak grazing | 1.2-1.7 | 400-1080 / 265-1390 | ~1,100-1,400 | 6.0-6.2 | 3.9-4.4 | 50-57 |
+
+- Best sonde fit: Rgrz 0.25, other values LA. Chl 21 -> peak ~43 (late Jul / early Aug) -> 13 by end. Dino dominates; diatoms gone by ~day 50, cyano fades through Jul.
+- Knife-edge: Rgrz 0.1 = runaway, 0.5 = collapse. Not a robust calibration.
+- DO is not fixed by any run. The largest daily range (4.4 mg/L, still ~1/3 obs) and the closest hypoxia (50 %) only come with unrealistic chl (> 1,000). DO is limited by something other than phyto biomass: suspects SOD -40 over 2.5 m, salinity artifact (96 g/kg), light (Kw 1.0, no bioshade), and a 1-D column vs a near-shore site.
+- MODIS rho for the best run: pending (Oscar). Best run peaks in early Aug and falls, while MODIS rises in late Aug, so rho may be low.
+
+## 15. Repo notes
 - Figures and metrics in `figures/` are generated, not tracked (5862798). Copies of key figures are kept in project files.
 
-## 15. Open VERIFY items
+## 16. Open VERIFY items
 
 Nutrient units; GLM met time-stamp convention; station lat/lon; start level; basin size; real hypsography; 2024 DO correction; DIC/alkalinity; salinity windows for phyto and zoo groups.

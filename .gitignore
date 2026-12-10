@@ -29,3 +29,4 @@ sims/salton_sea/output_*/
 sims/salton_sea/figures/*.png
 sims/salton_sea/figures/*.csv
 *.log
+sims/salton_sea/sweep/
